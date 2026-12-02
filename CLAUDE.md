@@ -95,6 +95,10 @@ O site deve oferecer Dark Mode e Light Mode completos, consistentes, acessíveis
 - PR deve conter issue relacionada, escopo, critérios de aceite, testes, segurança, screenshots reais e Excalidraw editável.
 - PR permanece aberto para aprovação humana.
 
+## GitHub remoto e publicação de PRs
+
+A conectividade de rede limitada ao GitHub está configurada em `.claude/settings.json`. Use-a para consultar o repositório, fazer push de branches de trabalho e criar issues/PRs quando a etapa tiver sido autorizada. Push, criação de issue/PR e comentários devem respeitar os prompts de aprovação. Antes do push, confirme remoto, branch e estado do Git. Nunca faça push para branches protegidas. Se a autenticação ou a rede falhar, pare e informe o bloqueio; não tente contornar o sandbox. Para o Excalidraw, versionar o `.excalidraw` e a exportação PNG e incluir links no corpo do PR; só afirmar que a imagem está inline se o GitHub realmente a renderizar.
+
 ## Segurança e ferramentas
 
 - Seguir `docs/SECURITY_MODEL.md`.

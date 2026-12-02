@@ -19,11 +19,11 @@ Para isolamento real:
 
 ## 3. Configuração de projeto
 
-`.claude/settings.json` habilita sandbox, falha se indisponível e desabilita retry fora do sandbox. A lista de domínios permitidos contém somente `github.com` e `api.github.com`, liberados pela autorização A4 (push de branches, issues e PRs; merge continua proibido). Qualquer outro host exige autorização específica.
+`.claude/settings.json` habilita sandbox, falha se indisponível e desabilita retry fora do sandbox. A lista de domínios permitidos contém somente hosts do GitHub (`github.com`, `api.github.com`, `uploads.github.com`, `raw.githubusercontent.com`, `objects.githubusercontent.com`, `codeload.github.com`), liberados pela autorização A4 (push de branches, issues e PRs; merge continua proibido). Qualquer outro host exige autorização específica. Ver a seção "GitHub com permissões mínimas".
 
-Compatibilidade: a opção `permissions.blockWritesOutsideWorkingDirectories` requer Claude Code v2.1.314 ou posterior. Ela está habilitada desde a VK-001, validada na versão instalada (2.1.334, em 02/12/2026). A opção de bloquear leituras fora do diretório de trabalho também depende de versão compatível.
+Compatibilidade: `permissions.blockReadsOutsideWorkingDirectories` e `permissions.blockWritesOutsideWorkingDirectories` dependem de versão compatível do Claude Code; a versão instalada em 02/12/2026 é 2.1.334. Valide a versão antes de alterar essas opções.
 
-Limitação conhecida: as regras `deny` do Bash comparam prefixos de comando e não substituem a proteção da branch `main` no GitHub, que é a barreira efetiva contra merge.
+Limitação conhecida: as regras `deny` do Bash comparam padrões de comando e não substituem a proteção da branch `main` no GitHub, que é a barreira efetiva contra merge.
 
 Confirme:
 - `/status`
@@ -107,3 +107,16 @@ Ao detectar segredo exposto, vulnerabilidade crítica/alta ou acesso inesperado:
 4. Registrar evidência sanitizada.
 5. Propor mitigação.
 6. Aguardar autorização quando houver alteração de credenciais/serviços.
+
+
+## GitHub com permissões mínimas
+
+A allowlist de rede libera apenas os hosts GitHub necessários ao fluxo de Git/GitHub CLI. Criação de issues/PRs, comentários e push continuam sujeitos aos prompts de aprovação configurados. A lista de hosts não autoriza destinos arbitrários de push.
+
+- Usar autenticação GitHub já configurada e de escopo mínimo.
+- Verificar autenticação com `gh auth status`; nunca exibir tokens.
+- Preferir remoto HTTPS se SSH não funcionar no sandbox.
+- Confirmar remoto e branch antes de push.
+- Não fazer push para branches protegidas.
+- Merge, auto-merge, deploy, release e alterações de produção permanecem proibidos.
+- Não contornar bloqueios de sandbox nem repetir comandos fora do sandbox.

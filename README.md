@@ -48,3 +48,8 @@ A rede está fechada para comandos sandboxed por padrão. Quando uma etapa autor
 ## Importante sobre o prazo
 
 O prazo de 24 horas é uma meta. Não é autorização para remover etapas de qualidade, segurança ou aprovação. O primeiro passo é avaliar o escopo real do repositório.
+
+
+## GitHub remoto
+
+A configuração permite conectividade limitada ao GitHub para consulta, push de branches de trabalho e criação de issues/PRs mediante aprovação. Merge e deploy continuam bloqueados. O Excalidraw editável e a exportação PNG devem ser versionados; o PR deve incluir links e, quando o GitHub permitir, renderizar o PNG inline. Em repositórios privados pode ser necessário anexar a imagem pela interface do GitHub.

@@ -1,38 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "permissions": {
-    "blockWritesOutsideWorkingDirectories": true,
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(**/.env)",
-      "Read(**/.env.*)",
-      "Read(~/.ssh/**)",
-      "Read(~/.aws/**)",
-      "Read(~/.config/gh/**)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Bash(git push --force-with-lease:*)",
-      "Bash(git merge:*)",
-      "Bash(git rebase:*)",
-      "Bash(gh pr merge:*)",
-      "Bash(gh repo delete:*)",
-      "Bash(gh repo edit:*)",
-      "Bash(npm install:*)",
-      "Bash(npm i:*)",
-      "Bash(npm update:*)",
-      "Bash(npx:*)",
-      "Bash(pip install:*)",
-      "Bash(brew install:*)",
-      "Bash(rm -rf:*)"
-    ],
-    "ask": [
-      "WebFetch",
-      "WebSearch",
-      "Bash(curl:*)",
-      "Bash(wget:*)"
-    ]
-  },
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
@@ -40,9 +7,62 @@
     "network": {
       "allowedDomains": [
         "github.com",
-        "api.github.com"
-      ],
-      "allowLocalBinding": true
+        "api.github.com",
+        "uploads.github.com",
+        "raw.githubusercontent.com",
+        "objects.githubusercontent.com",
+        "codeload.github.com"
+      ]
+    },
+    "filesystem": {
+      "denyRead": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.config",
+        "**/.env",
+        "**/.env.*",
+        "**/*secret*",
+        "**/*credential*",
+        "**/*token*"
+      ]
     }
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "blockReadsOutsideWorkingDirectories": true,
+    "deny": [
+      "Bash(gh pr merge *)",
+      "Bash(git merge *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(brew install *)",
+      "Bash(brew upgrade *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm install *)",
+      "Bash(yarn add *)",
+      "Bash(yarn install *)",
+      "Bash(pip install *)",
+      "Bash(pip3 install *)",
+      "Bash(uv add *)",
+      "Bash(cargo add *)",
+      "Bash(deploy *)",
+      "Bash(vercel deploy *)",
+      "Bash(netlify deploy *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh issue create *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh issue comment *)",
+      "Bash(npm ci *)",
+      "Bash(pnpm install --frozen-lockfile *)",
+      "Bash(yarn install --immutable *)",
+      "Bash(dangerouslyDisableSandbox:true)"
+    ]
   }
 }

@@ -1,8 +1,8 @@
 # Velocikart — Project Status
 
-**Última atualização:** 02/12/2026 — VK-001 revisada por QA e Security; PR aguardando abertura
+**Última atualização:** 02/12/2026 — PR #2 da VK-001 aberto; aguardando aprovação humana
 **Prazo-alvo:** 24 horas. Estimativa: ~17 h de trabalho do agente + tempo de aprovações (ver `docs/PLANEJAMENTO.md` §9)
-**Estado geral:** VK-001 validada pela responsável e aprovada por QA e Security (com ressalvas, 02/12/2026). Falta o push e a abertura do PR.
+**Estado geral:** VK-001 validada pela responsável e aprovada por QA e Security (com ressalvas, 02/12/2026). Push feito e PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) aberto pela responsável; aguarda aprovação humana.
 
 ## Decisões já tomadas
 - [x] Proposta visual apresentada e aprovada pela responsável; não reapresentar nem reiniciar a exploração visual. Implementar fielmente a proposta existente.
@@ -30,7 +30,7 @@
 ## Issues
 | Sequência interna | Issue GitHub | Título | Estado | Dependências | PR | Commits |
 |---|---|---|---|---|---|---|
-| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | QA ✅ · Security ✅ · PR a abrir | — | — | 5/5 |
+| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | QA ✅ · Security ✅ · PR aberto, aguardando aprovação | — | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 |
 | VK-002 | — | Infraestrutura de testes (zero dependências) | planejada | VK-001 | — | 0/5 |
 | VK-003 | — | Logo e ativos da marca para web | planejada | VK-002 | — | 0/5 |
 | VK-004 | — | Tokens, base e tipografia | planejada | VK-003, A2 | — | 0/5 |
@@ -51,7 +51,7 @@
 
 **Issue atual:** VK-001 (autorizada em 02/12/2026), na branch `feature/VK-001-fundacao`.
 **Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = estado inicial (37f7d4b).
-**Branches / PRs:** `feature/VK-001-fundacao` (5/5 commits, limite atingido); PR ainda não aberto. O push pelo sandbox falha: o helper de credencial do git é o `gh`, e o sandbox bloqueia a leitura de `~/.config/gh`. Push e PR ficam com a responsável.
+**Branches / PRs:** `feature/VK-001-fundacao` (5/5 commits, limite atingido), enviada ao `origin` → PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2), aberto em 02/12/2026. O push pelo sandbox falha: o helper de credencial do git é o `gh`, e o sandbox bloqueia a leitura de `~/.config/gh`. Push e PR ficam com a responsável.
 **Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`), só nesta máquina.
 
 ## Qualidade
@@ -84,5 +84,11 @@
 - QA (`qa-reviewer`): **aprovado com ressalvas**. 0 alto · 1 médio (SECURITY_MODEL × settings, corrigido) · 3 baixos (preview serve `.git/`; status desatualizado, corrigido; `Refs #1` ausente em 1 commit).
 - Security (`security-engineer`): **aprovado com pendências**. 0 crítico/alto · M1 (mesmo item, corrigido no doc) · B1 deny-list por prefixo · B2 deny de leitura estreito (`~/.gnupg`, `~/.netrc`, `~/.git-credentials` etc.; o `settings.json` só pode ser editado pela responsável) · B3 metadados do PDF · B4 preview · B5 `.gitignore` (corrigido) · gitleaks limpo.
 
+## Pendências para o 1º commit da VK-002 (decidido em 02/12/2026)
+- Configuração do GitHub feita pela responsável (`settings.json`, `CLAUDE.md`, `README.md`, `docs/DELIVERY_WORKFLOW.md`, `docs/SECURITY_MODEL.md`), com `#FDAB01` e o §3 do `SECURITY_MODEL` restaurados.
+- PNG do Excalidraw da arquitetura versionado junto do `.excalidraw`.
+- Número do PR da VK-001: **#2** (registrado).
+- Autorizado: liberar `~/.config/gh` no sandbox para o `gh` e o push (a responsável edita o `settings.json`).
+
 ## Próxima ação
-A responsável faz o push e abre o PR (corpo pronto, ver a conversa). Depois, registrar o número do PR aqui na próxima issue (o limite de commits da VK-001 já foi atingido). Nunca fazer merge.
+PR #2 aguarda a revisão e a decisão de merge da responsável (o agente nunca faz merge). Próximo passo: apresentar o plano da VK-002 e aguardar autorização. Este registro entra no 1º commit da VK-002.
