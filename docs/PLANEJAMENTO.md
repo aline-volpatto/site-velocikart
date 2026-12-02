@@ -156,6 +156,7 @@ Todas as issues têm **1 PR com no máximo 5 commits**, branch `feature/VK-XXX-s
 - Aceite: proporção 1,064:1 preservada (teste automatizado lê as dimensões); nenhuma alteração de cor.
 - Commits previstos: 2.
 - Opcional: extrair os paths do PDF para SVG com um script próprio, mantendo os vetores originais. Só faço se você preferir SVG.
+- **Como foi entregue (02/12/2026, issue #5):** a rasterização usa JXA (`osascript -l JavaScript` com AppKit) no lugar do `sips`, que no sandbox falha ao gravar o temporário em `/var/folders/…/T`. Saem só PNG 1x/2x (sem WebP), mais favicon 32, apple-touch-icon 180, ícones 192/512 e og-image. O fundo dos ícones e da og-image ficou branco, pendente de decisão da responsável no preview. SVG não feito (opcional). 5 commits.
 
 **VK-004 · Tokens, base e tipografia** — *depende da autorização das fontes*
 - Escopo: `tokens.css` (exatamente `DESIGN_SYSTEM.md` §3), reset, `@font-face` de Goldman 700 e Rajdhani 500/600/700 (woff2, `font-display: swap`, preload só da Goldman), escala tipográfica e espaçamentos.
