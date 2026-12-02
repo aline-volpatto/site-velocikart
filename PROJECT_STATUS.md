@@ -2,7 +2,7 @@
 
 **Última atualização:** 02/12/2026 — diagnóstico e planejamento técnico concluídos (Fase 0/1)
 **Prazo-alvo:** 24 horas. Estimativa: ~17 h de trabalho do agente + tempo de aprovações (ver `docs/PLANEJAMENTO.md` §9)
-**Estado geral:** planejamento **aprovado** em 02/12/2026. Próximo passo: plano da VK-001 aguardando autorização.
+**Estado geral:** VK-001 **validada pela responsável** (02/12/2026). Próximo passo: reiniciar o Claude Code dentro da pasta do projeto (carrega agentes e sandbox), depois abrir o PR e acionar QA e Security.
 
 ## Decisões já tomadas
 - [x] Proposta visual apresentada e aprovada pela responsável; não reapresentar nem reiniciar a exploração visual. Implementar fielmente a proposta existente.
@@ -30,7 +30,7 @@
 ## Issues
 | Sequência interna | Issue GitHub | Título | Estado | Dependências | PR | Commits |
 |---|---|---|---|---|---|---|
-| VK-001 | — | Fundação do repositório | planejada | A1, A3 | — | 0/5 |
+| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | validada localmente · PR a abrir | — | — | 4/5 |
 | VK-002 | — | Infraestrutura de testes (zero dependências) | planejada | VK-001 | — | 0/5 |
 | VK-003 | — | Logo e ativos da marca para web | planejada | VK-002 | — | 0/5 |
 | VK-004 | — | Tokens, base e tipografia | planejada | VK-003, A2 | — | 0/5 |
@@ -49,13 +49,15 @@
 | VK-017 | — | Auditoria final e hardening | planejada | VK-015 | — | 0/5 |
 | VK-018 | — | Publicação (GitHub Pages, indexação desligada) | planejada | VK-017 + autorização específica de publicação | — | 0/5 |
 
-**Issue atual:** VK-001, plano apresentado e aguardando autorização.
-**Branches / PRs:** nenhum ainda. Repositório GitHub autorizado: público, `site-velocikart` (“Site Velocikart”).
+**Issue atual:** VK-001 (autorizada em 02/12/2026), na branch `feature/VK-001-fundacao`.
+**Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = estado inicial (37f7d4b).
+**Branches / PRs:** `feature/VK-001-fundacao` (4 commits); PR ainda não aberto.
+**Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`), só nesta máquina.
 
 ## Qualidade
-- Testes: nenhum executado (não há código). Plano em `docs/PLANEJAMENTO.md` §7.
+- Testes VK-001 (02/12/2026): preview HTTP 200 com `noindex` ✅ · `settings.json` JSON válido ✅ · 7 agentes com frontmatter ✅ · Excalidraw JSON válido ✅ · cor antiga ausente das definições ✅ · nenhum arquivo pesado ou sensível versionado ✅
 - Cobertura: —
-- Segurança: achado de ambiente: `.claude/settings.json` ausente (sandbox do projeto não configurado).
+- Segurança: `.claude/settings.json` restaurado (VK-001). gitleaks 8.30.1 (`/opt/homebrew/bin/gitleaks`; o de `~/.local/bin` é x86_64 e não roda neste arm64): `git` (4 commits) e `dir`: **no leaks found** ✅.
 - Acessibilidade: contraste dos tokens aprovados medido na fase de proposta (todos ≥ 4,5:1 para texto; amarelo sobre branco 1,91:1 só como preenchimento).
 - SEO: —
 - Performance: —
@@ -76,4 +78,4 @@
 - Detalhes em `docs/PLANEJAMENTO.md` §10.
 
 ## Próxima ação
-Aguardar a autorização do plano da VK-001.
+Na nova sessão (iniciada na pasta do projeto): commitar este status, push de `feature/VK-001-fundacao`, abrir o PR (template `docs/PR_TEMPLATE.md`, `Closes #1`), acionar `qa-reviewer` e `security-engineer`. Nunca fazer merge.
