@@ -2,6 +2,7 @@
 
 > **Status:** proposta v3 **aprovada** pela Aline em 02/12/2026 (paleta, Goldman + Rajdhani, visual limpo, bandeira ondulando, faixa do header parada). Implementação ainda não iniciada.
 > Referência visual: `propostas/proposta-temas.html` (Dark e Light lado a lado).
+> Regras de governança da marca (logo, proibições, checklist): `docs/BRAND_AND_DESIGN_SYSTEM.md`. Este arquivo guarda os **valores aprovados**.
 
 ## 1. Fonte da identidade
 

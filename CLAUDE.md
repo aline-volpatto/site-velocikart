@@ -62,12 +62,12 @@ A aprovação da proposta visual não elimina a aprovação do plano técnico in
 
 Use o logo oficial fornecido em `assets/velocikart-logo-reference.png` apenas como referência. Não deformar, redesenhar, recolorir ou alterar suas proporções.
 
-Paleta extraída visualmente do arquivo de referência:
-- Amarelo dominante: `#FDAB00` (RGB 253, 171, 0).
+Paleta oficial (confirmada no arquivo vetorial `brand/velocikart-logo-oficial.pdf` e na paleta do arquivo CorelDRAW original):
+- Amarelo: `#FDAB01` (RGB 253, 171, 1). A estimativa inicial `#FDAB00`, tirada do PNG, foi substituída.
 - Preto: `#000000`.
 - Branco: `#FFFFFF`.
 
-O amarelo deve ser confirmado contra o arquivo-fonte vetorial/original antes de congelar os tokens. O PNG de pré-visualização pode conter pixels de antialiasing; não usar cores periféricas de borda como cores oficiais.
+O amarelo já foi confirmado contra o arquivo-fonte vetorial (02/12/2026). Valores aprovados e tokens semânticos: `DESIGN_SYSTEM.md`. O PNG de pré-visualização pode conter pixels de antialiasing; não usar cores periféricas de borda como cores oficiais.
 
 Não foi fornecido um manual tipográfico. Identifique a família de fonte institucional, se houver, nos materiais existentes. Não afirme que a fonte inclinada do lettering do logo é a fonte do site. Se não houver fonte oficial identificável, proponha opções e aguarde aprovação antes de adicionar qualquer fonte externa.
 
