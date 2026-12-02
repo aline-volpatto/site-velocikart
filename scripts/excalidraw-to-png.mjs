@@ -7,13 +7,19 @@
 // Variável opcional: CHROME_PATH (caminho do executável do Chrome).
 //
 // Suporta os elementos usados nos diagramas do projeto: rectangle, ellipse,
-// diamond, text e arrow/line. Traço sempre reto (ignora roughness).
+// diamond, text e arrow/line. Traço sempre reto (ignora roughness) e
+// preenchimento sempre sólido (ignora hachura).
+//
+// Segurança: cada campo é validado antes de entrar no SVG (números finitos,
+// cores #hex ou transparent, textos escapados) e o Chrome abre o SVG como
+// <img> numa página com CSP que proíbe scripts, sem tráfego de rede próprio.
 
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { QUIET_FLAGS, chromeEnv, chromePath } from './chrome-flags.mjs';
 
 const PADDING = 10;
 const SCALE = 2;
@@ -25,6 +31,68 @@ const FONTS = {
 
 const escapeXml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
+
+const COLOR = /^(#[0-9a-f]{3,8}|transparent)$/i;
+const LINEAR = new Set(['arrow', 'line']);
+const SUPPORTED = new Set(['rectangle', 'ellipse', 'diamond', 'text', ...LINEAR]);
+
+function invalid(el, field) {
+  return new Error(`Campo inválido "${field}" no elemento ${el.id ?? el.type}`);
+}
+
+function number(el, field, fallback) {
+  const value = el[field];
+  if (value == null && fallback !== undefined) return fallback;
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw invalid(el, field);
+  return value;
+}
+
+function color(el, field, fallback) {
+  const value = el[field] ?? fallback;
+  if (typeof value !== 'string' || !COLOR.test(value)) throw invalid(el, field);
+  return value;
+}
+
+// Copia só os campos usados no desenho, já validados. Nada do arquivo
+// original entra no SVG sem passar por aqui.
+export function normalizeElement(el) {
+  if (!SUPPORTED.has(el.type)) throw new Error(`Tipo de elemento não suportado: ${el.type} (${el.id})`);
+  const n = {
+    type: el.type,
+    id: el.id,
+    x: number(el, 'x'),
+    y: number(el, 'y'),
+    width: number(el, 'width', 0),
+    height: number(el, 'height', 0),
+    angle: number(el, 'angle', 0),
+    opacity: number(el, 'opacity', 100),
+    strokeWidth: number(el, 'strokeWidth', 1),
+    strokeColor: color(el, 'strokeColor', '#1e1e1e'),
+    backgroundColor: color(el, 'backgroundColor', 'transparent'),
+    strokeStyle: ['dashed', 'dotted'].includes(el.strokeStyle) ? el.strokeStyle : 'solid',
+    roundness: el.roundness ? { type: number(el.roundness, 'type') } : null,
+  };
+  if (el.type === 'text') {
+    Object.assign(n, {
+      text: String(el.text ?? ''),
+      fontSize: number(el, 'fontSize'),
+      fontFamily: number(el, 'fontFamily', 2),
+      lineHeight: number(el, 'lineHeight', 1.25),
+      textAlign: ['center', 'right'].includes(el.textAlign) ? el.textAlign : 'left',
+    });
+  }
+  if (LINEAR.has(el.type)) {
+    const points = el.points;
+    if (!Array.isArray(points) || points.length < 2) throw invalid(el, 'points');
+    n.points = points.map((p, i) => {
+      if (!Array.isArray(p) || p.length < 2) throw invalid(el, `points[${i}]`);
+      return [number({ ...p, id: el.id }, 0), number({ ...p, id: el.id }, 1)];
+    });
+    n.startArrowhead = Boolean(el.startArrowhead);
+    n.endArrowhead = Boolean(el.endArrowhead);
+  }
+  return n;
+}
 
 const fill = (el) => (el.backgroundColor === 'transparent' ? 'none' : el.backgroundColor);
 
@@ -94,7 +162,7 @@ function renderElement(el) {
     case 'line':
       return renderLinear(el);
     default:
-      throw new Error(`Tipo de elemento não suportado: ${el.type} (${el.id})`);
+      throw new Error(`Tipo de elemento não suportado: ${el.type}`);
   }
 }
 
@@ -113,12 +181,12 @@ function bounds(elements) {
 }
 
 export function excalidrawToSvg(scene) {
-  const elements = (scene.elements ?? []).filter((el) => !el.isDeleted);
+  const elements = (scene.elements ?? []).filter((el) => !el.isDeleted).map(normalizeElement);
   if (elements.length === 0) throw new Error('O diagrama não tem elementos.');
   const b = bounds(elements);
   const width = Math.ceil(b.width + PADDING * 2);
   const height = Math.ceil(b.height + PADDING * 2);
-  const background = scene.appState?.viewBackgroundColor ?? '#ffffff';
+  const background = color(scene.appState ?? {}, 'viewBackgroundColor', '#ffffff');
   const body = elements
     .map((el) => {
       const svg = renderElement(el);
@@ -140,10 +208,6 @@ export function excalidrawToSvg(scene) {
   return { svg, width, height };
 }
 
-function chromePath() {
-  return process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-}
-
 function main([input, output]) {
   if (!input) {
     console.error('Uso: node scripts/excalidraw-to-png.mjs <entrada.excalidraw> [saida.png]');
@@ -155,18 +219,30 @@ function main([input, output]) {
   try {
     const svgFile = join(work, 'diagram.svg');
     writeFileSync(svgFile, svg);
-    execFileSync(chromePath(), [
+    // O SVG é aberto como <img>: nesse modo o navegador nunca executa scripts
+    // de dentro dele. A página também proíbe scripts por CSP.
+    const htmlFile = join(work, 'diagram.html');
+    writeFileSync(htmlFile, `<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'">
+</head><body style="margin:0"><img src="diagram.svg" width="${width}" height="${height}" alt=""></body></html>`);
+    if (existsSync(out)) rmSync(out);
+    const result = spawnSync(chromePath(), [
       '--headless',
-      '--disable-gpu',
       '--hide-scrollbars',
-      '--no-first-run',
-      '--no-default-browser-check',
+      ...QUIET_FLAGS,
       `--user-data-dir=${join(work, 'profile')}`,
       `--force-device-scale-factor=${SCALE}`,
       `--window-size=${width},${height}`,
       `--screenshot=${out}`,
-      pathToFileURL(svgFile).href,
-    ], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 60_000 });
+      pathToFileURL(htmlFile).href,
+    ], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 60_000, env: chromeEnv(), encoding: 'utf8' });
+    if (result.error) throw result.error;
+    // O Chrome pode sair com código 0 sem gravar a imagem: confere o arquivo.
+    if (result.status !== 0 || !existsSync(out) || statSync(out).size === 0) {
+      throw Object.assign(new Error(`o Chrome terminou (código ${result.status}) sem gravar o PNG`), {
+        stderr: `${result.stderr}\n(o Chrome terminou com código ${result.status} sem gravar o PNG)`,
+      });
+    }
   } catch (error) {
     const detail = String(error.stderr ?? error.message)
       .split('\n')

@@ -148,6 +148,7 @@ Todas as issues têm **1 PR com no máximo 5 commits**, branch `feature/VK-XXX-s
 - Testes: testes do próprio harness.
 - Commits previstos: 3.
 - Alternativa: `@playwright/test` usando o Chrome instalado, **somente se você autorizar** (seção 8).
+- **Como foi entregue (02/12/2026, issue #3):** o harness usa `--remote-debugging-pipe` em vez de WebSocket: mais simples e sem abrir porta de depuração. Também entraram o servidor estático de teste (só 127.0.0.1, sem arquivos ocultos) e `scripts/excalidraw-to-png.mjs`. 5 commits.
 
 **VK-003 · Logo e ativos da marca para web**
 - Objetivo: logo nítido em todas as telas, sem alteração.

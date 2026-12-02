@@ -10,6 +10,6 @@
     "test": "node --test \"tests/unit/**/*.test.mjs\"",
     "e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.mjs\"",
     "contrast": "node scripts/contrast-check.mjs",
-    "diagram": "node scripts/excalidraw-to-png.mjs docs/excalidraw/arquitetura.excalidraw"
+    "diagram": "node scripts/excalidraw-to-png.mjs"
   }
 }

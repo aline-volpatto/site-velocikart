@@ -43,9 +43,9 @@ Requer Node 22 ou mais recente e o Google Chrome instalado (outro caminho: vari�
 | `npm test` | Testes unitários (`node --test`, em `tests/unit/`) |
 | `npm run e2e` | Testes no Chrome headless via DevTools Protocol (`tests/e2e/`), com servidor só em 127.0.0.1 |
 | `npm run contrast` | Contraste WCAG de todos os pares de tokens nos dois temas |
-| `npm run diagram` | Exporta `docs/excalidraw/arquitetura.excalidraw` em PNG |
+| `npm run diagram -- <arquivo.excalidraw>` | Exporta o diagrama em PNG ao lado do arquivo (ex.: `npm run diagram -- docs/excalidraw/VK-002.excalidraw`) |
 
-No sandbox do Claude Code, `e2e` e `diagram` precisam de porta local e do Chrome; se forem bloqueados, rode-os no terminal com `! npm run e2e`.
+No Claude Code, `npm run e2e` e `npm run diagram` rodam fora do sandbox (`sandbox.excludedCommands`), porque o Chrome não inicia dentro dele no macOS (ver `docs/SECURITY_MODEL.md` §3).
 
 ## Limites permanentes
 
@@ -65,4 +65,4 @@ O prazo de 24 horas é uma meta. Não é autorização para remover etapas de qu
 
 ## GitHub remoto
 
-A configuração permite conectividade limitada ao GitHub para consulta, push de branches de trabalho e criação de issues/PRs mediante aprovação. Merge e deploy continuam bloqueados. O Excalidraw editável e a exportação PNG devem ser versionados; o PR deve incluir links e, quando o GitHub permitir, renderizar o PNG inline. Em repositórios privados pode ser necessário anexar a imagem pela interface do GitHub.
+A configuração libera somente hosts do GitHub. Depois da aprovação do plano de uma issue, push da branch da issue, issue, PR e comentários são rotina; merge, deploy e push em `main` continuam bloqueados. Cada PR leva uma única imagem Excalidraw consolidada, gerada depois de todos os commits e revisões (`docs/DELIVERY_WORKFLOW.md`).

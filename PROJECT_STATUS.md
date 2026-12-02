@@ -1,6 +1,6 @@
 # Velocikart — Project Status
 
-**Última atualização:** 02/12/2026 — VK-002 (#3) implementada, 4/5 commits; aguardando validação local
+**Última atualização:** 02/12/2026 — VK-002 (#3): correções prontas, revisão de governança feita; aguardando nova configuração do sandbox para o último commit
 **Prazo-alvo:** 24 horas. Estimativa: ~17 h de trabalho do agente + tempo de aprovações (ver `docs/PLANEJAMENTO.md` §9)
 **Estado geral:** VK-001 validada pela responsável e aprovada por QA e Security (com ressalvas, 02/12/2026). Push feito e PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) aberto pela responsável; aguarda aprovação humana.
 
@@ -17,6 +17,7 @@
 |---|---|
 | 02/12/2026 | Cores extraídas do vetor; propostas v1 → v2 → v3; v3 aprovada |
 | 02/12/2026 | Kit de governança (`CLAUDE.md`, `docs/`) adicionado; diagnóstico e planejamento em `docs/PLANEJAMENTO.md` |
+| 02/12/2026 | Revisão das regras de autonomia: autonomia operacional por issue aprovada, uma imagem Excalidraw consolidada por PR (no último commit), diagnóstico do socket do Chrome e proposta de `settings.json` |
 | 02/12/2026 | Planejamento aprovado; autorizações A1–A4 concedidas, A5 dispensada (responsável pesquisa o domínio). Decisões em `docs/PLANEJAMENTO.md` › Revisão 1 |
 
 ## Governança
@@ -31,7 +32,7 @@
 | Sequência interna | Issue GitHub | Título | Estado | Dependências | PR | Commits |
 |---|---|---|---|---|---|---|
 | VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | QA ✅ · Security ✅ · PR aberto, aguardando aprovação | — | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 |
-| VK-002 | [#3](https://github.com/aline-volpatto/site-velocikart/issues/3) | Infraestrutura de testes (zero dependências) | implementada; aguardando validação local | VK-001 | — | 4/5 |
+| VK-002 | [#3](https://github.com/aline-volpatto/site-velocikart/issues/3) | Infraestrutura de testes (zero dependências) | QA ✅ · Security ✅ (com ressalvas) · correções aplicadas · PR a abrir | VK-001 | — | 5/5 |
 | VK-003 | — | Logo e ativos da marca para web | planejada | VK-002 | — | 0/5 |
 | VK-004 | — | Tokens, base e tipografia | planejada | VK-003, A2 | — | 0/5 |
 | VK-005 | — | Sistema de temas Dark/Light | planejada | VK-004 | — | 0/5 |
@@ -52,12 +53,13 @@
 **Issue atual:** VK-002 (autorizada em 02/12/2026), issue #3, na branch `feature/VK-002-testes`, criada a partir de `feature/VK-001-fundacao` porque o PR #2 ainda não teve merge (PR empilhado).
 **Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = estado inicial (37f7d4b).
 **Branches / PRs:** `feature/VK-001-fundacao` (5/5 commits, limite atingido), enviada ao `origin` → PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2), aberto em 02/12/2026. O push pelo sandbox falha: o helper de credencial do git é o `gh`, e o sandbox bloqueia a leitura de `~/.config/gh`. Push e PR ficam com a responsável.
-**Branch VK-002:** `feature/VK-002-testes`, 4/5 commits, ainda não enviada.
+**Branch VK-002:** `feature/VK-002-testes`, 5/5 commits (limite atingido), ainda não enviada. Desvio do plano: CDP por `--remote-debugging-pipe` em vez de WebSocket (registrado no PLANEJAMENTO).
 **Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`), só nesta máquina.
 
 ## Qualidade
 - Testes VK-001 (02/12/2026): preview HTTP 200 com `noindex` ✅ · `settings.json` JSON válido ✅ · 7 agentes com frontmatter ✅ · Excalidraw JSON válido ✅ · cor antiga ausente das definições ✅ · nenhum arquivo pesado ou sensível versionado ✅
-- Testes VK-002 (02/12/2026): `npm test` 14/14 ✅ · `npm run contrast` 32/32 pares ✅ · `npm run e2e` 4/4 ✅ (rodado pela responsável com `!`, porque o sandbox bloqueia porta local e o Chrome) · PNG do Excalidraw gerado e conferido visualmente ✅
+- Testes VK-002 após as correções (02/12/2026): `npm test` 21/21 ✅ · `npm run e2e` a reexecutar pela responsável
+- Testes VK-002 antes das correções (02/12/2026): `npm test` 14/14 ✅ · `npm run contrast` 32/32 pares ✅ · `npm run e2e` 4/4 ✅ (rodado pela responsável com `!`, porque o sandbox bloqueia porta local e o Chrome) · PNG do Excalidraw gerado e conferido visualmente ✅
 - Cobertura: — (sem medição; `node --test --experimental-test-coverage` disponível se for útil)
 - Segurança: `.claude/settings.json` restaurado (VK-001). gitleaks 8.30.1 (`/opt/homebrew/bin/gitleaks`; o de `~/.local/bin` é x86_64 e não roda neste arm64): `git` (4 commits) e `dir`: **no leaks found** ✅.
 - Acessibilidade: contraste dos tokens aprovados medido na fase de proposta (todos ≥ 4,5:1 para texto; amarelo sobre branco 1,91:1 só como preenchimento).
@@ -92,11 +94,15 @@
 - Número do PR da VK-001: **#2** (registrado).
 - Autorizado: liberar `~/.config/gh` no sandbox para o `gh` e o push (a responsável edita o `settings.json`).
 
-## Pendências de configuração (decisão da responsável)
-- `allowLocalBinding: true` saiu do `settings.json`: sem ele o agente não roda e2e nem preview.
-- Proteções que saíram do `settings.json` em relação à VK-001: deny de `git rebase`, `gh repo delete`, `gh repo edit`, `npx`, `npm update`, `--force-with-lease`; `blockWritesOutsideWorkingDirectories`; ask de `curl`/`wget`.
-- `gh` usa token do Keychain com escopos amplos (`repo`, `workflow`, `gist`); sugestão: token fine-grained só deste repositório em `.claude/settings.local.json`.
-- O npm tenta consultar `registry.npmjs.org` (aviso de atualização); o sandbox bloqueia. Pode ser desligado com `npm config set update-notifier false`.
+## Revisões VK-002 (02/12/2026)
+- QA: **aprovado com ressalvas**. 0 alto · M1 Chrome ausente derrubava o processo e deixava perfil temporário (corrigido) · baixos corrigidos: timeout sem limpar pendência, JSON malformado, emulação de mídia vazando entre testes, limiar 4,5:1 e código de saída sem teste, casos de borda do conversor, rótulo do diagrama, desvio WebSocket→pipe sem registro. Não aplicado: rótulo "HTTP GET" perto da ponta da seta (cosmético; o PNG é gerado uma vez por PR, já está no commit 4). Adiados: `goto` não detecta HTTP 4xx/5xx (VK-005); contraste só aceita `#RRGGBB` (VK-004).
+- Security: **aprovado com pendências**. 0 crítico/alto · M2 injeção de markup no SVG pelo `.excalidraw` (corrigido: validação de todos os campos, JS desligado no Chrome) · B1 flags de rede no Chrome do diagrama (corrigido) · B2 link simbólico para fora da raiz no servidor de teste (corrigido) · M1 proteções removidas do `settings.json` (decisão da responsável, ver abaixo) · lacuna anterior: `gh api` sem restrição permite merge pela API · gitleaks limpo (branch, histórico e diretório) · PNG sem metadados.
+
+## Configuração do agente (02/12/2026)
+- `.claude/settings.json` aplicado por mesclagem (backup = commit 54b5024); JSON válido. Merge, deploy, force push, push em `main` e `gh api` negados; `npm install`/`npm i` em `ask`.
+- `excludedCommands`: `npm run e2e`, `npm run diagram *`, `gh *`. Motivos: o Chrome não inicia no sandbox (socket e `base/mac/mac_util.mm:379`); o `gh` (Go) não valida TLS sem o `trustd`. `allowUnixSockets` foi testado e removido (não basta).
+- Token fine-grained só deste repositório em `.claude/settings.local.json` (ignorado pelo Git, permissão 600). Verificado: `gh auth status` ✅ · `gh repo view` ✅ · `gh pr list` ✅ · `npm run e2e` 4/4 no agente ✅.
+- Pendente da responsável: revogar o token antigo (`gho_…`) e confirmar a proteção da `main` (o agente não usa `gh api`).
 
 ## Próxima ação
-VK-002: validação local da responsável → revisões independentes de QA e Security → push e PR (base `feature/VK-001-fundacao`, empilhado sobre o #2). Nunca fazer merge.
+VK-002: 5º e último commit com as correções de QA/Security, a revisão de governança e a imagem consolidada `docs/excalidraw/VK-002.{excalidraw,png}`; push e PR (base `feature/VK-001-fundacao`). Nunca fazer merge.

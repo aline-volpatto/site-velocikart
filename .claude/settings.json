@@ -1,5 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "GH_CONFIG_DIR": "/private/tmp/claude-501/vk-gh",
+    "npm_config_update_notifier": "false"
+  },
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
@@ -12,24 +16,77 @@
         "raw.githubusercontent.com",
         "objects.githubusercontent.com",
         "codeload.github.com"
-      ]
+      ],
+      "allowLocalBinding": true
     },
     "filesystem": {
       "denyRead": [
         "~/.ssh",
         "~/.aws",
         "~/.config",
+        "~/.git-credentials",
+        "~/.netrc",
+        "~/.gnupg",
         "**/.env",
         "**/.env.*",
         "**/*secret*",
         "**/*credential*",
         "**/*token*"
       ]
-    }
+    },
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [
+      "npm run e2e",
+      "npm run diagram *",
+      "gh *"
+    ]
   },
   "permissions": {
-    "defaultMode": "default",
+    "defaultMode": "acceptEdits",
     "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true,
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(git switch*)",
+      "Bash(git checkout*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git fetch*)",
+      "Bash(git push -u origin feature/*)",
+      "Bash(git push origin feature/*)",
+      "Bash(gh auth status*)",
+      "Bash(gh repo view*)",
+      "Bash(gh issue view*)",
+      "Bash(gh issue list*)",
+      "Bash(gh issue create*)",
+      "Bash(gh issue edit*)",
+      "Bash(gh issue comment*)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr list*)",
+      "Bash(gh pr diff*)",
+      "Bash(gh pr checks*)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr edit*)",
+      "Bash(gh pr comment*)",
+      "Bash(npm test*)",
+      "Bash(npm run *)",
+      "Bash(node *)"
+    ],
+    "ask": [
+      "Bash(npm ci *)",
+      "Bash(pnpm install --frozen-lockfile *)",
+      "Bash(yarn install --immutable *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "WebFetch",
+      "WebSearch"
+    ],
     "deny": [
       "Bash(gh pr merge *)",
       "Bash(git merge *)",
@@ -39,8 +96,6 @@
       "Bash(sudo *)",
       "Bash(brew install *)",
       "Bash(brew upgrade *)",
-      "Bash(npm install *)",
-      "Bash(npm i *)",
       "Bash(pnpm add *)",
       "Bash(pnpm install *)",
       "Bash(yarn add *)",
@@ -51,18 +106,35 @@
       "Bash(cargo add *)",
       "Bash(deploy *)",
       "Bash(vercel deploy *)",
-      "Bash(netlify deploy *)"
-    ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(gh pr create *)",
-      "Bash(gh issue create *)",
-      "Bash(gh pr comment *)",
-      "Bash(gh issue comment *)",
-      "Bash(npm ci *)",
-      "Bash(pnpm install --frozen-lockfile *)",
-      "Bash(yarn install --immutable *)",
-      "Bash(dangerouslyDisableSandbox:true)"
+      "Bash(netlify deploy *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Bash(git rebase*)",
+      "Bash(git reset --hard*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push * :*)",
+      "Bash(git push origin main*)",
+      "Bash(git push origin HEAD:main*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main*)",
+      "Bash(gh api*)",
+      "Bash(gh repo edit*)",
+      "Bash(gh repo delete*)",
+      "Bash(gh release*)",
+      "Bash(gh workflow*)",
+      "Bash(gh secret*)",
+      "Bash(npx *)",
+      "Bash(npm update*)",
+      "Bash(npm publish*)"
     ]
   }
 }

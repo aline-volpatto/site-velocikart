@@ -53,3 +53,43 @@ test('converte o diagrama de arquitetura do projeto sem valores inválidos', () 
   assert.doesNotMatch(svg, /NaN|undefined/);
   assert.equal((svg.match(/<text /g) ?? []).length, 23);
 });
+
+test('recusa campos numéricos e cores com markup injetado', () => {
+  const payload = '1"/><script>alert(1)</script>';
+  for (const bad of [
+    { ...rect, strokeWidth: payload },
+    { ...rect, x: payload },
+    { ...rect, opacity: '50' },
+    { ...rect, roundness: { type: payload } },
+    { ...rect, strokeColor: `#000" onload="alert(1)` },
+    { ...rect, backgroundColor: 'url(javascript:alert(1))' },
+    { ...text, fontSize: payload },
+    { ...text, fontFamily: payload },
+    { ...arrow, points: [[0, 0], [payload, 0]] },
+    { ...rect, width: Infinity },
+  ]) {
+    assert.throws(() => excalidrawToSvg({ elements: [bad] }), /Campo inválido/, JSON.stringify(bad).slice(0, 80));
+  }
+  assert.throws(
+    () => excalidrawToSvg({ elements: [rect], appState: { viewBackgroundColor: payload } }),
+    /Campo inválido/,
+  );
+});
+
+test('nenhum valor do arquivo chega ao SVG sem validação', () => {
+  const { svg } = excalidrawToSvg({
+    elements: [{ ...rect, textAlign: payloadAttr(), strokeStyle: payloadAttr(), extra: '<script>' }, { ...text, textAlign: payloadAttr() }],
+  });
+  assert.doesNotMatch(svg, /<script|onload/);
+});
+
+function payloadAttr() {
+  return '" onload="alert(1)';
+}
+
+test('recusa seta sem pontos e usa fundo transparente quando ausente', () => {
+  assert.throws(() => excalidrawToSvg({ elements: [{ ...arrow, points: [] }] }), /Campo inválido "points"/);
+  assert.throws(() => excalidrawToSvg({ elements: [{ ...arrow, points: undefined }] }), /Campo inválido "points"/);
+  const { backgroundColor, ...semFundo } = rect;
+  assert.match(excalidrawToSvg({ elements: [semFundo] }).svg, /<rect x="100"[^>]*fill="none"/);
+});

@@ -1,5 +1,5 @@
 // Teste de exemplo do harness: abre a página inicial no Chrome e lê o DOM.
-import { after, before, test } from 'node:test';
+import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,9 @@ before(async () => {
   browser = await launchBrowser();
   page = await browser.newPage();
 });
+
+// Cada teste começa sem emulação de mídia, independente da ordem.
+afterEach(() => page?.resetMedia());
 
 after(async () => {
   await browser?.close();

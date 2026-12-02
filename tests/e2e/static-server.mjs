@@ -1,9 +1,10 @@
 // Servidor estático mínimo para os testes e2e. Escuta só em 127.0.0.1,
 // numa porta livre escolhida pelo sistema, e nunca serve arquivos ocultos
-// (.git/, .claude/, .env etc.) nem caminhos fora da raiz do site.
+// (.git/, .claude/, .env etc.) nem caminhos fora da raiz do site, inclusive
+// por link simbólico.
 
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 
 const TYPES = {
@@ -42,6 +43,16 @@ export function resolveSafePath(root, urlPath) {
   return decoded.endsWith('/') ? join(file, 'index.html') : file;
 }
 
+// Confirma, seguindo links simbólicos, que o arquivo real fica dentro da raiz.
+export async function isInsideRoot(root, file) {
+  try {
+    const [realRoot, realFile] = await Promise.all([realpath(root), realpath(file)]);
+    return realFile === realRoot || realFile.startsWith(realRoot + sep);
+  } catch {
+    return false;
+  }
+}
+
 export function startServer({ root = '.', port = 0 } = {}) {
   const server = createServer(async (req, res) => {
     const send = (status, body, type = 'text/plain; charset=utf-8') => {
@@ -57,6 +68,7 @@ export function startServer({ root = '.', port = 0 } = {}) {
     if (!file) return send(404, 'Não encontrado');
     try {
       if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+      if (!(await isInsideRoot(root, file))) return send(404, 'Não encontrado');
       send(200, await readFile(file), TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
     } catch {
       send(404, 'Não encontrado');

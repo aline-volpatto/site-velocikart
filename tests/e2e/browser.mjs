@@ -9,14 +9,16 @@
 //   const title = await page.evaluate('document.title');
 //   await browser.close();
 //
-// Variável opcional: CHROME_PATH (caminho do executável do Chrome).
+// Variável opcional: CHROME_PATH (caminho do executável do Chrome). O valor
+// precisa ser confiável: o binário indicado é executado.
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const DEFAULT_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+import { DEFAULT_CHROME, QUIET_FLAGS, chromeEnv } from '../../scripts/chrome-flags.mjs';
+
 const TIMEOUT_MS = 15_000;
 
 const withTimeout = (promise, label, ms = TIMEOUT_MS) =>
@@ -41,8 +43,15 @@ class Connection {
     this.#buffer += chunk;
     let end;
     while ((end = this.#buffer.indexOf('\0')) !== -1) {
-      const message = JSON.parse(this.#buffer.slice(0, end));
+      const raw = this.#buffer.slice(0, end);
       this.#buffer = this.#buffer.slice(end + 1);
+      let message;
+      try {
+        message = JSON.parse(raw);
+      } catch {
+        this.failAll(new Error('Mensagem inválida recebida do Chrome.'));
+        continue;
+      }
       if (message.id && this.#pending.has(message.id)) {
         const { resolve, reject, method } = this.#pending.get(message.id);
         this.#pending.delete(message.id);
@@ -63,7 +72,7 @@ class Connection {
         this.input.write(JSON.stringify(message) + '\0');
       }),
       method,
-    );
+    ).finally(() => this.#pending.delete(id));
   }
 
   // Espera o primeiro evento `method` (da sessão indicada) que satisfaça `predicate`.
@@ -127,6 +136,11 @@ class Page {
     });
   }
 
+  // Desfaz qualquer emulação de mídia, para um teste não afetar o seguinte.
+  resetMedia() {
+    return this.send('Emulation.setEmulatedMedia', { features: [] });
+  }
+
   setViewport(width, height, deviceScaleFactor = 1) {
     return this.send('Emulation.setDeviceMetricsOverride', {
       width,
@@ -144,26 +158,30 @@ class Page {
 
 export async function launchBrowser({ chromePath = process.env.CHROME_PATH || DEFAULT_CHROME } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'vk-chrome-'));
+  const cleanup = () => rmSync(profile, { recursive: true, force: true });
   const chrome = spawn(
     chromePath,
     [
       '--headless',
       '--remote-debugging-pipe',
       `--user-data-dir=${profile}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--disable-gpu',
-      '--disable-extensions',
-      '--disable-sync',
-      // Sem tráfego de rede próprio do Chrome durante os testes.
-      '--disable-background-networking',
-      '--disable-component-update',
-      '--disable-default-apps',
-      '--metrics-recording-only',
+      ...QUIET_FLAGS,
       'about:blank',
     ],
-    { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] },
+    { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], env: chromeEnv() },
   );
+
+  // Espera o processo de fato iniciar: com o Chrome ausente, falha aqui com
+  // uma mensagem clara, sem escrever no pipe de um processo que não existe.
+  try {
+    await new Promise((resolve, reject) => {
+      chrome.once('spawn', resolve);
+      chrome.once('error', reject);
+    });
+  } catch (error) {
+    cleanup();
+    throw new Error(`Chrome não encontrado ou não executável em "${chromePath}". Defina CHROME_PATH. (${error.code ?? error.message})`);
+  }
 
   let stderr = '';
   chrome.stderr.on('data', (chunk) => {
@@ -171,19 +189,30 @@ export async function launchBrowser({ chromePath = process.env.CHROME_PATH || DE
   });
   const exited = new Promise((resolve) => chrome.once('exit', resolve));
   const connection = new Connection(chrome.stdio[3], chrome.stdio[4]);
+  const fail = (error) => connection.failAll(error);
   chrome.once('exit', (code) => {
     const detail = stderr.split('\n').filter((l) => l && !l.includes('crashpad')).join('\n');
-    connection.failAll(new Error(`O Chrome encerrou (código ${code}).\n${detail}`));
+    fail(new Error(`O Chrome encerrou (código ${code}).\n${detail}`));
   });
-  chrome.once('error', (error) => connection.failAll(error));
+  chrome.on('error', fail);
+  chrome.stdio[3].on('error', fail);
+  chrome.stdio[4].on('error', fail);
 
-  const cleanup = () => rmSync(profile, { recursive: true, force: true });
+  // Encerra o Chrome sem travar: tenta o fim normal, depois SIGKILL.
+  const stop = async () => {
+    try {
+      await withTimeout(exited, 'encerrar o Chrome', 5_000);
+    } catch {
+      chrome.kill('SIGKILL');
+      await withTimeout(exited, 'encerrar o Chrome (SIGKILL)', 5_000).catch(() => {});
+    }
+  };
 
   try {
     await connection.send('Browser.getVersion');
   } catch (error) {
     chrome.kill();
-    await exited;
+    await stop();
     cleanup();
     throw error;
   }
@@ -200,13 +229,11 @@ export async function launchBrowser({ chromePath = process.env.CHROME_PATH || DE
     async close() {
       try {
         await connection.send('Browser.close');
-        await withTimeout(exited, 'encerrar o Chrome', 5_000);
       } catch {
-        chrome.kill('SIGKILL');
-        await exited;
-      } finally {
-        cleanup();
+        chrome.kill();
       }
+      await stop();
+      cleanup();
     },
   };
 }

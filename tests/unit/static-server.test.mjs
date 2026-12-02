@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, resolve } from 'node:path';
-import { resolveSafePath } from '../e2e/static-server.mjs';
+import { isInsideRoot, resolveSafePath } from '../e2e/static-server.mjs';
 
 const root = resolve('/site');
 
@@ -27,5 +27,23 @@ test('recusa arquivos ocultos, travessia de diretório e caminhos inválidos', (
     'sem-barra',
   ]) {
     assert.equal(resolveSafePath(root, path), null, path);
+  }
+});
+
+test('recusa link simbólico que aponta para fora da raiz', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const base = mkdtempSync(join(tmpdir(), 'vk-root-'));
+  try {
+    const site = join(base, 'site');
+    mkdirSync(site);
+    writeFileSync(join(site, 'ok.txt'), 'ok');
+    writeFileSync(join(base, 'fora.txt'), 'segredo');
+    symlinkSync(join(base, 'fora.txt'), join(site, 'atalho.txt'));
+    assert.equal(await isInsideRoot(site, join(site, 'ok.txt')), true);
+    assert.equal(await isInsideRoot(site, join(site, 'atalho.txt')), false);
+    assert.equal(await isInsideRoot(site, join(site, 'nao-existe.txt')), false);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });
