@@ -1,0 +1,94 @@
+# Velocikart — Design System
+
+> **Status:** proposta v3 **aprovada** pela Aline em 02/12/2026 (paleta, Goldman + Rajdhani, visual limpo, bandeira ondulando, faixa do header parada). Implementação ainda não iniciada.
+> Referência visual: `propostas/proposta-temas.html` (Dark e Light lado a lado).
+
+## 1. Fonte da identidade
+
+| Arquivo | O que forneceu |
+|---|---|
+| `brand/velocikart-logo-oficial.pdf` (cópia de `Downloads/Velocikart_Final (3).pdf`, CorelDRAW 2022) | Logo oficial em vetor e cores de preenchimento |
+| `Downloads/Outdoor Velocikart.cdr` → `color/docPalette.xml` | Paleta do documento (confirma o amarelo) e fontes usadas |
+
+## 2. Paleta oficial (extraída, não inventada)
+
+| Token | HEX | RGB | Origem |
+|---|---|---|---|
+| `--color-brand-yellow` | **#FDAB01** | 253, 171, 1 | Operador `0.9922 0.6706 0.0039 scn` (DeviceRGB) no PDF do logo; `R253 G171 B1` na paleta do .cdr |
+| `--color-brand-black` | **#000000** | 0, 0, 0 | `0 0 0 scn` no PDF; `CMYK 0,0,0,100` (“Preto”) no .cdr |
+| `--color-brand-white` | **#FFFFFF** | 255, 255, 255 | — |
+
+Observação: a paleta do outdoor também contém `R11 G12 B13` (#0B0C0D), um quase-preto usado num fundo de foto. Ele **não** entra como cor institucional; o logo usa preto puro.
+
+### Cinzas funcionais (não são identidade)
+Usados só para superfícies, bordas, texto secundário e estado desabilitado.
+
+| Valor | Uso |
+|---|---|
+| #141414 / #1F1F1F | Superfícies no Dark |
+| #F5F5F5 | Superfície no Light |
+| #333333 / #D9D9D9 | Divisórias decorativas (Dark / Light) |
+| #8A8A8A / #6B6B6B | Bordas de campos e controles (Dark / Light), ≥ 3:1 |
+| #B3B3B3 / #4D4D4D | Texto secundário (Dark / Light), ≥ 7:1 |
+
+## 3. Tokens semânticos por tema
+
+| Token | Dark | Light |
+|---|---|---|
+| `--color-background` | #000000 | #FFFFFF |
+| `--color-surface` | #141414 | #F5F5F5 |
+| `--color-surface-raised` | #1F1F1F | #FFFFFF |
+| `--color-text-primary` | #FFFFFF | #000000 |
+| `--color-text-secondary` | #B3B3B3 | #4D4D4D |
+| `--color-text-accent` | #FDAB01 | #000000 |
+| `--color-border` | #333333 | #D9D9D9 |
+| `--color-border-strong` | #8A8A8A | #6B6B6B |
+| `--color-primary-action` | #FDAB01 | #FDAB01 |
+| `--color-on-primary-action` | #000000 | #000000 |
+| `--color-focus-ring` | #FDAB01 | #000000 |
+
+Os componentes só leem tokens semânticos. Nenhum HEX fica dentro de componente.
+
+## 4. Regras de contraste (WCAG 2.1)
+
+| Par | Razão | Regra |
+|---|---|---|
+| Amarelo × preto | 11,0:1 | Livre nos dois sentidos |
+| Amarelo × branco | **1,91:1** | **Nunca** usar amarelo como texto, ícone ou borda única sobre branco. No Light, o amarelo aparece só como preenchimento (botão, marcador, faixa, selo) atrás de texto preto ou junto de um contorno preto. |
+| #B3B3B3 × preto | 10,0:1 | Texto secundário no Dark |
+| #4D4D4D × branco | 8,5:1 | Texto secundário no Light |
+
+## 5. Estados
+
+A paleta tem três cores, então os estados **não dependem de cor**:
+- **Erro:** ícone ✕, prefixo “Erro:”, borda tracejada de 2px na cor do texto e `aria-invalid` / `role="alert"`.
+- **Sucesso:** ícone ✓, prefixo “Pronto:”, borda sólida (amarela no Dark; preta com faixa amarela no Light) e `role="status"`.
+- **Carregando:** spinner (arco amarelo no Dark, preto no Light) com texto; sem animação quando o sistema pede `prefers-reduced-motion`.
+- **Desabilitado:** superfície e borda cinzas, texto #8A8A8A / #6B6B6B.
+- **Foco:** contorno de 2px com `offset` 2px em `--color-focus-ring`.
+
+**A decidir (Aline):** liberar ou não um vermelho funcional só para erros.
+
+## 6. Logo
+- Usar apenas o arquivo oficial, sem redesenhar, recortar, inclinar ou recolorir. Manter a proporção (largura ≈ 1,064 × altura).
+- Uma única versão serve aos dois temas: a borda externa amarela isola o triângulo tanto no fundo preto quanto no branco.
+- Para a implementação, exportar SVG a partir do PDF vetorial (o PNG atual é só para a proposta).
+
+## 7. Tipografia (em revisão)
+- O lettering “VELOCIKART” do logo é desenhado em vetor e não corresponde a nenhuma fonte. Ele nunca é recriado com texto.
+- A Aline achou a Helvetica distante demais da marca (feedback de 02/12/2026). Comparação em `propostas/comparacao-fontes.png`.
+- **Títulos (display):** Goldman Bold, caixa alta, sem inclinação. A Aline manteve a fonte na v3.
+- **Subtítulos, rótulos, menu e textos de apoio:** Rajdhani 500/600, quadrada como a Goldman e o lettering do logo (`propostas/comparacao-subtitulos.png`).
+- **Campos de formulário:** `system-ui`, para melhor leitura.
+- Goldman e Rajdhani têm licença OFL e ficam hospedadas no projeto em woff2. Aprovadas em 02/12/2026; instalar na implementação.
+
+## 7b. Movimento e grafismos (v3)
+- Visual limpo: sem faixas diagonais, sem inclinação, sem caixas em volta de listas. Seções separadas por linhas finas (`--color-border`) e mais espaço.
+- Header: faixa quadriculada amarela **parada**, com 6px de altura.
+- Hero: bandeira quadriculada ondulando em canvas, **só na metade direita**, com `--flag-rgb`/`--flag-alpha` (branco 10% no Dark, preto 8% no Light) e esmaecendo em direção ao texto. A animação pausa fora da tela e fica estática com `prefers-reduced-motion: reduce`.
+
+## 8. Seletor de tema (especificação)
+- Grupo de dois botões (lua / sol) no cabeçalho, com `aria-pressed` e `aria-label` em cada um, navegável por Tab e acionável com Enter e Espaço.
+- Preferência salva em `localStorage` (`velocikart-theme`). Sem escolha salva, segue `prefers-color-scheme` e acompanha mudanças do sistema.
+- Um script inline e bloqueante no `<head>` aplica `data-theme` antes da primeira pintura, para evitar flash. Também declara `color-scheme`.
+- Transição de cor de 200ms, desativada com `prefers-reduced-motion`.

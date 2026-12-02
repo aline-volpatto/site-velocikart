@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velocikart — Proposta visual v3 (Dark / Light)</title>
+<!-- SÓ PARA PRÉ-VISUALIZAÇÃO. Na implementação, as fontes aprovadas ficam hospedadas no projeto (woff2, licença OFL). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{
+  --color-brand-yellow:#FDAB01;
+  --color-brand-black:#000000;
+  --color-brand-white:#FFFFFF;
+  --font-display:"Goldman","Helvetica Neue",Arial,sans-serif;   /* títulos */
+  --font-sub:"Rajdhani","Helvetica Neue",Arial,sans-serif;      /* subtítulos, rótulos, apoio */
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; /* campos e texto longo */
+  --radius:2px;
+  --space:28px;
+}
+.theme-dark{
+  --color-background:#000000; --color-surface:#0F0F0F; --color-surface-raised:#171717;
+  --color-text-primary:#FFFFFF; --color-text-secondary:#B3B3B3; --color-text-accent:var(--color-brand-yellow);
+  --color-border:#262626; --color-border-strong:#8A8A8A;
+  --color-primary-action:var(--color-brand-yellow); --color-on-primary-action:#000;
+  --color-focus-ring:var(--color-brand-yellow);
+  --flag-rgb:255,255,255; --flag-alpha:.10;
+}
+.theme-light{
+  --color-background:#FFFFFF; --color-surface:#F7F7F7; --color-surface-raised:#FFFFFF;
+  --color-text-primary:#000000; --color-text-secondary:#4D4D4D; --color-text-accent:#000000;
+  --color-border:#E6E6E6; --color-border-strong:#6B6B6B;
+  --color-primary-action:var(--color-brand-yellow); --color-on-primary-action:#000;
+  --color-focus-ring:#000000;
+  --flag-rgb:0,0,0; --flag-alpha:.08;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-body);background:#6f6f6f}
+.doc{max-width:1400px;margin:0 auto;padding:24px}
+.doc>h1{font:700 26px var(--font-display);text-transform:uppercase;margin:0 0 4px;color:#fff}
+.doc>p{color:#eee;margin:0 0 20px;max-width:90ch;font:500 17px var(--font-sub)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:24px;align-items:start}
+.frame{background:var(--color-background);color:var(--color-text-primary);border-radius:6px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.tag{font:600 12px var(--font-sub);letter-spacing:.14em;text-transform:uppercase;padding:7px 16px;background:#2a2a2a;color:#fff}
+.confirm{display:inline-block;font:600 10px var(--font-sub);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-secondary);border:1px dashed var(--color-border-strong);padding:0 5px;margin-left:6px;vertical-align:middle;border-radius:2px}
+:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:3px}
+
+/* ---------- HEADER (faixa fixa) ---------- */
+.bar{display:flex;align-items:center;gap:18px;padding:12px var(--space)}
+.bar img{height:40px;width:auto}
+nav{display:flex;gap:16px;margin-left:auto}
+nav a{color:var(--color-text-secondary);text-decoration:none;font:600 14px var(--font-sub);letter-spacing:.06em;text-transform:uppercase;padding:4px 0;transition:color .2s}
+nav a:hover,nav a[aria-current]{color:var(--color-text-primary)}
+nav a[aria-current]{box-shadow:0 2px 0 var(--color-brand-yellow)}
+.theme-light nav a[aria-current]{box-shadow:0 2px 0 #000}
+.toggle{display:inline-flex;border:1px solid var(--color-border);border-radius:999px;padding:2px}
+.toggle button{all:unset;cursor:pointer;width:26px;height:22px;display:grid;place-items:center;border-radius:999px;color:var(--color-text-secondary)}
+.toggle button[aria-pressed=true]{background:var(--color-brand-yellow);color:#000}
+.flagstrip{height:6px;background-color:var(--color-brand-yellow);
+  background-image:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0);background-size:6px 6px}
+
+/* ---------- HERO com bandeira ondulando na metade direita ---------- */
+.hero{position:relative;min-height:380px;display:flex;align-items:center;padding:48px var(--space)}
+.hero canvas{position:absolute;top:0;right:0;width:50%;height:100%;pointer-events:none}
+.hero .txt{position:relative;max-width:52%}
+.kicker{font:600 13px var(--font-sub);letter-spacing:.22em;text-transform:uppercase;color:var(--color-text-accent);margin:0 0 14px}
+.hero h2{font:700 40px/1.02 var(--font-display);text-transform:uppercase;margin:0 0 16px;letter-spacing:.01em}
+.hero h2 em{font-style:normal;color:var(--color-text-accent)}
+.theme-light .hero h2 em{box-shadow:inset 0 -.22em 0 var(--color-brand-yellow)}
+.sub{font:500 19px/1.35 var(--font-sub);color:var(--color-text-secondary);margin:0 0 26px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--font-display);text-transform:uppercase;letter-spacing:.06em;padding:13px 20px;border-radius:var(--radius);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.btn-primary{background:var(--color-primary-action);color:#000}
+.btn-primary:hover{background:#fff}
+.theme-light .btn-primary{border-color:#000}
+.theme-light .btn-primary:hover{background:#000;color:var(--color-brand-yellow)}
+.btn-ghost{color:var(--color-text-primary);border-color:var(--color-border-strong);background:transparent}
+.btn-ghost:hover{border-color:var(--color-text-primary)}
+.btn[disabled]{background:var(--color-surface);color:var(--color-border-strong);border-color:var(--color-border);cursor:not-allowed}
+.hours{margin-top:22px;font:500 15px var(--font-sub);color:var(--color-text-secondary)}
+.hours b{color:var(--color-text-primary);font-weight:700}
+
+/* ---------- Seções ---------- */
+section.block{padding:40px var(--space);border-top:1px solid var(--color-border)}
+.eyebrow{display:flex;align-items:center;gap:10px;font:600 12px var(--font-sub);letter-spacing:.22em;text-transform:uppercase;color:var(--color-text-secondary);margin:0 0 8px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--color-brand-yellow)}
+.theme-light .eyebrow::before{background:#000}
+section.block h3{font:700 22px var(--font-display);text-transform:uppercase;margin:0 0 6px}
+.lead{font:500 17px/1.4 var(--font-sub);color:var(--color-text-secondary);margin:0 0 22px;max-width:46ch}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{padding:4px 0 4px 16px;border-left:1px solid var(--color-border)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font:700 28px var(--font-display)}
+.stat span{font:500 14px var(--font-sub);color:var(--color-text-secondary)}
+
+.heats{border-top:1px solid var(--color-border)}
+.heat{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--color-border)}
+.heat .min{font:700 30px/1 var(--font-display)}
+.heat .min small{font:600 12px var(--font-sub);letter-spacing:.12em;color:var(--color-text-secondary);margin-left:3px}
+.heat strong{display:block;font:700 15px var(--font-display);text-transform:uppercase;letter-spacing:.02em}
+.heat p{margin:2px 0 0;font:500 15px var(--font-sub);color:var(--color-text-secondary)}
+.heat a{font:700 12px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-accent);text-decoration:none;white-space:nowrap}
+.theme-light .heat a{box-shadow:0 2px 0 var(--color-brand-yellow)}
+
+.snack{display:flex;gap:18px;align-items:center}
+.snack .ico{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid var(--color-brand-yellow);color:var(--color-text-accent);border-radius:50%}
+.theme-light .snack .ico{border-color:#000;background:var(--color-brand-yellow)}
+.snack strong{font:700 15px var(--font-display);text-transform:uppercase}
+.snack p{margin:2px 0 0;font:500 15px var(--font-sub);color:var(--color-text-secondary)}
+
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+form .full{grid-column:1/-1}
+label{font:600 13px var(--font-sub);letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-secondary);display:grid;gap:6px}
+input,select,textarea{font:15px var(--font-body);padding:10px 0;background:transparent;color:var(--color-text-primary);border:0;border-bottom:1px solid var(--color-border-strong);border-radius:0}
+input:focus,select:focus,textarea:focus{border-bottom-color:var(--color-text-accent);outline:none;box-shadow:0 1px 0 var(--color-text-accent)}
+select{background:var(--color-background)}
+textarea{min-height:56px;resize:vertical}
+::placeholder{color:var(--color-text-secondary);opacity:.8}
+.invalid{border-bottom:2px dashed var(--color-text-primary)}
+.hint{font:500 14px var(--font-sub);display:flex;gap:8px;align-items:center}
+.hint-error{color:var(--color-text-primary)}
+.msg{display:flex;gap:10px;align-items:center;font:500 15px var(--font-sub);padding:10px 14px;border-left:3px solid var(--color-brand-yellow);background:var(--color-surface)}
+.theme-light .msg{border-left-color:#000;box-shadow:inset 3px 0 0 #000}
+.loading{display:flex;align-items:center;gap:10px;font:500 15px var(--font-sub);color:var(--color-text-secondary)}
+.spin{width:16px;height:16px;border:2px solid var(--color-border);border-top-color:var(--color-brand-yellow);border-radius:50%;animation:s 1s linear infinite}
+.theme-light .spin{border-top-color:#000}
+@keyframes s{to{transform:rotate(360deg)}}
+
+.rating{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+.score{font:700 44px/1 var(--font-display)}
+.stars{color:var(--color-brand-yellow);font-size:16px;letter-spacing:3px}
+.theme-light .stars{-webkit-text-stroke:.8px #000}
+.rating small{display:block;font:500 14px var(--font-sub);color:var(--color-text-secondary)}
+.rating .btn{margin-left:auto}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.review{border-top:1px solid var(--color-border);padding-top:14px}
+.review .stars{font-size:12px}
+.review p{font:500 15px/1.4 var(--font-sub);color:var(--color-text-secondary);margin:8px 0}
+.review b{font:600 13px var(--font-sub);letter-spacing:.06em}
+
+.modal{max-width:340px;margin:0 auto;background:var(--color-surface-raised);border:1px solid var(--color-border);padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal h4{margin:0 0 6px;font:700 16px var(--font-display);text-transform:uppercase}
+.modal p{margin:0 0 16px;font:500 15px var(--font-sub);color:var(--color-text-secondary)}
+.scrim{background:rgba(0,0,0,.55);padding:26px;margin:0 calc(-1*var(--space))}
+.theme-light .scrim{background:rgba(0,0,0,.25)}
+
+footer{background:#000;color:#fff}
+footer .in{padding:26px var(--space);display:flex;gap:18px;align-items:center}
+footer img{height:54px}
+footer b{font:700 14px var(--font-display);letter-spacing:.04em}
+footer small{display:block;font:500 14px var(--font-sub);color:#B3B3B3;margin-top:2px}
+footer a{color:var(--color-brand-yellow);text-decoration:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.notes{margin-top:24px;background:#fff;color:#000;border-radius:6px;padding:16px 20px;font-size:14px;line-height:1.5}
+.notes h2{margin:0 0 8px;font:700 18px var(--font-display);text-transform:uppercase}
+.notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>Velocikart: proposta visual v3</h1>
+<p>Esta versão é mais limpa: mais espaço, menos bordas e nenhuma inclinação. Títulos em Goldman e subtítulos em Rajdhani. A bandeira ondula na metade direita do hero, e a faixa do header ficou parada.</p>
+
+<template id="tpl">
+  <header>
+    <div class="bar">
+      <img src="../brand/velocikart-logo-oficial.png" alt="Velocikart — página inicial">
+      <nav aria-label="Principal">
+        <a href="#" aria-current="page">Início</a><a href="#">Pista</a><a href="#">Baterias</a><a href="#">Lanchonete</a><a href="#">Empresas</a><a href="#">Avaliações</a>
+      </nav>
+      <div class="toggle" role="group" aria-label="Tema">
+        <button type="button" data-t="dark" aria-label="Modo escuro"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <button type="button" data-t="light" aria-label="Modo claro"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </div>
+    <div class="flagstrip" aria-hidden="true"></div>
+  </header>
+
+  <div class="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div class="txt">
+      <p class="kicker">Kart indoor · Porto Belo</p>
+      <h2>Acelere na <em>pista indoor</em></h2>
+      <p class="sub">Pista coberta, chuva ou sol. Escolha a bateria e agende pelo WhatsApp.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://wa.me/5547997224651?text=Ol%C3%A1!%20Quero%20agendar%20uma%20bateria%20no%20Velocikart." target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+          Agendar</a>
+        <a class="btn btn-ghost" href="#">Empresas</a>
+      </div>
+      <p class="hours"><b>Qua a dom · 15h–21h</b> · seg e ter fechado <span class="confirm">confirmar</span></p>
+    </div>
+  </div>
+
+  <section class="block">
+    <p class="eyebrow">A pista</p>
+    <h3>Uma pista, coberta</h3>
+    <p class="lead">No Perequê, a poucos minutos da praia.</p>
+    <div class="stats">
+      <div class="stat"><b>410 m</b><span>de traçado <span class="confirm">confirmar</span></span></div>
+      <div class="stat"><b>15</b><span>karts <span class="confirm">confirmar</span></span></div>
+      <div class="stat"><b>100%</b><span>coberta</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">Baterias</p>
+    <h3>Escolha a sua</h3>
+    <p class="lead">Agende direto pelo WhatsApp. <span class="confirm">durações e valores a confirmar</span></p>
+    <div class="heats">
+      <div class="heat"><div class="min">15<small>MIN</small></div><div><strong>Bateria individual</strong><p>Para quem quer sentir a pista.</p></div><a href="#">Agendar →</a></div>
+      <div class="heat"><div class="min">—<small>MIN</small></div><div><strong>Entre amigos</strong><p>Grupo fechado, disputa valendo pódio.</p></div><a href="#">Agendar →</a></div>
+      <div class="heat"><div class="min">—<small>MIN</small></div><div><strong>Grand Prix</strong><p>Classificação e corrida.</p></div><a href="#">Agendar →</a></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">Pit stop</p>
+    <div class="snack">
+      <div class="ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15c0-5 4-9 9-9s9 4 9 9z"/><path d="M3 15h18M7 15l1-3M12 15V11M17 15l-1-3"/></svg></div>
+      <div><strong>Lanchonete</strong><p>Pastéis e bebidas entre uma bateria e outra.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">Empresas e grupos</p>
+    <h3>Peça um orçamento</h3>
+    <p class="lead">Confraternizações, aniversários e eventos corporativos.</p>
+    <form onsubmit="return false">
+      <label>Nome<input placeholder="Seu nome"></label>
+      <label>Empresa<input placeholder="Opcional"></label>
+      <label>WhatsApp<input class="invalid" value="(47) 9" aria-invalid="true" aria-describedby="e1"></label>
+      <label>Pilotos<input type="number" placeholder="Ex.: 12"></label>
+      <span class="hint hint-error full" id="e1">✕ Informe um WhatsApp com DDD.</span>
+      <label>Data desejada<input type="date"></label>
+      <label>Ocasião<select><option>Confraternização</option><option>Aniversário</option><option>Corporativo</option><option>Outro</option></select></label>
+      <label class="full">Mensagem<textarea placeholder="Conte o que você precisa"></textarea></label>
+      <div class="msg full" role="status">✓ Pedido enviado. Vamos responder pelo WhatsApp.</div>
+      <div class="loading full"><span class="spin" aria-hidden="true"></span>Enviando…</div>
+      <div class="full"><button class="btn btn-primary">Pedir orçamento</button></div>
+    </form>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">Avaliações</p>
+    <div class="rating">
+      <div class="score">4,4</div>
+      <div><span class="stars" aria-label="4,4 de 5 estrelas">★★★★☆</span><small>384 avaliações no Google <span class="confirm">confirmar</span></small></div>
+      <a class="btn btn-ghost" href="#">Avalie no Google</a>
+    </div>
+    <div class="reviews">
+      <div class="review"><span class="stars">★★★★★</span><p>Espaço para uma avaliação real do Google.</p><b>Autor · data</b></div>
+      <div class="review"><span class="stars">★★★★★</span><p>Espaço para uma avaliação real do Google.</p><b>Autor · data</b></div>
+      <div class="review"><span class="stars">★★★★★</span><p>Espaço para uma avaliação real do Google.</p><b>Autor · data</b></div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0;padding-bottom:0;border:0">
+    <div class="scrim"><div class="modal" role="dialog" aria-label="Abrir WhatsApp">
+      <h4>Vamos para o WhatsApp?</h4><p>Sua mensagem já vai pronta.</p>
+      <div class="btns"><button class="btn btn-primary">Abrir</button><button class="btn btn-ghost">Voltar</button></div>
+    </div></div>
+  </section>
+
+  <footer>
+    <div class="flagstrip" aria-hidden="true"></div>
+    <div class="in">
+      <img src="../brand/velocikart-logo-oficial.png" alt="Velocikart">
+      <div><b>VELOCIKART</b>
+        <small>Av. Governador Celso Ramos, 345 · Perequê · Porto Belo/SC</small>
+        <small>Qua a dom · 15h–21h · <a href="https://wa.me/5547997224651">(47) 99722-4651</a> · <a href="#">@velocikartoficial</a></small></div>
+    </div>
+  </footer>
+</template>
+
+<div class="cols">
+  <div class="frame theme-dark" data-frame><div class="tag">Dark Mode</div></div>
+  <div class="frame theme-light" data-frame><div class="tag">Light Mode</div></div>
+</div>
+
+<div class="notes">
+<h2>O que mudou na v3</h2>
+<ul>
+<li><b>Mais limpo:</b> sem faixa diagonal, sem inclinação, sem marca-texto e sem caixas em volta das baterias, da pista e das avaliações. As seções são separadas por linhas finas, com mais espaço entre elas.</li>
+<li><b>Bandeira:</b> desenhada em canvas, ondulando só na metade direita do hero e com o mesmo tom do xadrez anterior (branco 10% no Dark, preto 8% no Light). Some suavemente em direção ao texto e fica parada quando o sistema pede menos movimento.</li>
+<li><b>Header:</b> a faixa quadriculada amarela ficou parada e mais fina (6px).</li>
+<li><b>Subtítulos:</b> Rajdhani, que é quadrada como a Goldman e o lettering do logo (comparação em <code>comparacao-subtitulos.png</code>). Os campos de formulário ficam na fonte do sistema, para melhor leitura.</li>
+<li>Os itens marcados com “confirmar” continuam pendentes, como na v2.</li>
+</ul>
+</div>
+</div>
+
+<script>
+const tpl=document.getElementById('tpl');
+document.querySelectorAll('[data-frame]').forEach(f=>{
+  f.appendChild(tpl.content.cloneNode(true));
+  const dark=f.classList.contains('theme-dark');
+  f.querySelectorAll('.toggle button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.t==='dark')===dark)));
+});
+
+/* Bandeira quadriculada ondulando (canvas) */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flag(canvas){
+  const ctx=canvas.getContext('2d');
+  const cs=getComputedStyle(canvas);
+  const rgb=cs.getPropertyValue('--flag-rgb').trim(), a=parseFloat(cs.getPropertyValue('--flag-alpha'));
+  let W,H,dpr;
+  function size(){dpr=devicePixelRatio||1;W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener('resize',size);
+  const cell=30;
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const cols=Math.ceil(W/cell)+2, rows=Math.ceil(H/cell)+2;
+    const P=(i,j)=>{ // ponto deslocado pela onda
+      const x=i*cell-cell, y=j*cell-cell;
+      const ph=x*0.018 - t*0.0022 + y*0.004;
+      return [x + Math.sin(ph)*4, y + Math.sin(ph)*9*(0.4+x/W)];
+    };
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      if((i+j)%2)continue;
+      const p1=P(i,j),p2=P(i+1,j),p3=P(i+1,j+1),p4=P(i,j+1);
+      const shade=0.65+0.35*Math.cos((i*cell)*0.018 - t*0.0022); // dobras de luz
+      ctx.fillStyle=`rgba(${rgb},${(a*shade).toFixed(3)})`;
+      ctx.beginPath();ctx.moveTo(...p1);ctx.lineTo(...p2);ctx.lineTo(...p3);ctx.lineTo(...p4);ctx.fill();
+    }
+    // esmaece em direção ao texto (lado esquerdo)
+    ctx.globalCompositeOperation='destination-in';
+    const g=ctx.createLinearGradient(0,0,W*0.6,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+  }
+  if(reduce){draw(0);return}
+  let visible=true;
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(canvas);
+  (function loop(t){if(visible)draw(t);requestAnimationFrame(loop)})(0);
+}
+document.querySelectorAll('.hero canvas').forEach(flag);
+</script>
+</body>
+</html>
