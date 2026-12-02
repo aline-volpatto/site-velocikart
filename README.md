@@ -34,6 +34,19 @@ O arquivo `.claude/settings.json` é uma configuração inicial conservadora, n�
 
 A rede está fechada para comandos sandboxed por padrão. Quando uma etapa autorizada exigir GitHub, domínio ou consulta de registro, avalie e autorize somente o host necessário, por tempo limitado. Não habilite navegação irrestrita.
 
+## Testes e scripts (sem dependências)
+
+Requer Node 22 ou mais recente e o Google Chrome instalado (outro caminho: variável `CHROME_PATH`). Nada é instalado.
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | Testes unitários (`node --test`, em `tests/unit/`) |
+| `npm run e2e` | Testes no Chrome headless via DevTools Protocol (`tests/e2e/`), com servidor só em 127.0.0.1 |
+| `npm run contrast` | Contraste WCAG de todos os pares de tokens nos dois temas |
+| `npm run diagram` | Exporta `docs/excalidraw/arquitetura.excalidraw` em PNG |
+
+No sandbox do Claude Code, `e2e` e `diagram` precisam de porta local e do Chrome; se forem bloqueados, rode-os no terminal com `! npm run e2e`.
+
 ## Limites permanentes
 
 - Nunca fazer merge.

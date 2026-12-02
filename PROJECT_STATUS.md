@@ -1,6 +1,6 @@
 # Velocikart — Project Status
 
-**Última atualização:** 02/12/2026 — PR #2 da VK-001 aberto; aguardando aprovação humana
+**Última atualização:** 02/12/2026 — VK-002 (#3) implementada, 4/5 commits; aguardando validação local
 **Prazo-alvo:** 24 horas. Estimativa: ~17 h de trabalho do agente + tempo de aprovações (ver `docs/PLANEJAMENTO.md` §9)
 **Estado geral:** VK-001 validada pela responsável e aprovada por QA e Security (com ressalvas, 02/12/2026). Push feito e PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) aberto pela responsável; aguarda aprovação humana.
 
@@ -31,7 +31,7 @@
 | Sequência interna | Issue GitHub | Título | Estado | Dependências | PR | Commits |
 |---|---|---|---|---|---|---|
 | VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | QA ✅ · Security ✅ · PR aberto, aguardando aprovação | — | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 |
-| VK-002 | — | Infraestrutura de testes (zero dependências) | planejada | VK-001 | — | 0/5 |
+| VK-002 | [#3](https://github.com/aline-volpatto/site-velocikart/issues/3) | Infraestrutura de testes (zero dependências) | implementada; aguardando validação local | VK-001 | — | 4/5 |
 | VK-003 | — | Logo e ativos da marca para web | planejada | VK-002 | — | 0/5 |
 | VK-004 | — | Tokens, base e tipografia | planejada | VK-003, A2 | — | 0/5 |
 | VK-005 | — | Sistema de temas Dark/Light | planejada | VK-004 | — | 0/5 |
@@ -49,14 +49,16 @@
 | VK-017 | — | Auditoria final e hardening | planejada | VK-015 | — | 0/5 |
 | VK-018 | — | Publicação (GitHub Pages, indexação desligada) | planejada | VK-017 + autorização específica de publicação | — | 0/5 |
 
-**Issue atual:** VK-001 (autorizada em 02/12/2026), na branch `feature/VK-001-fundacao`.
+**Issue atual:** VK-002 (autorizada em 02/12/2026), issue #3, na branch `feature/VK-002-testes`, criada a partir de `feature/VK-001-fundacao` porque o PR #2 ainda não teve merge (PR empilhado).
 **Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = estado inicial (37f7d4b).
 **Branches / PRs:** `feature/VK-001-fundacao` (5/5 commits, limite atingido), enviada ao `origin` → PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2), aberto em 02/12/2026. O push pelo sandbox falha: o helper de credencial do git é o `gh`, e o sandbox bloqueia a leitura de `~/.config/gh`. Push e PR ficam com a responsável.
+**Branch VK-002:** `feature/VK-002-testes`, 4/5 commits, ainda não enviada.
 **Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`), só nesta máquina.
 
 ## Qualidade
 - Testes VK-001 (02/12/2026): preview HTTP 200 com `noindex` ✅ · `settings.json` JSON válido ✅ · 7 agentes com frontmatter ✅ · Excalidraw JSON válido ✅ · cor antiga ausente das definições ✅ · nenhum arquivo pesado ou sensível versionado ✅
-- Cobertura: —
+- Testes VK-002 (02/12/2026): `npm test` 14/14 ✅ · `npm run contrast` 32/32 pares ✅ · `npm run e2e` 4/4 ✅ (rodado pela responsável com `!`, porque o sandbox bloqueia porta local e o Chrome) · PNG do Excalidraw gerado e conferido visualmente ✅
+- Cobertura: — (sem medição; `node --test --experimental-test-coverage` disponível se for útil)
 - Segurança: `.claude/settings.json` restaurado (VK-001). gitleaks 8.30.1 (`/opt/homebrew/bin/gitleaks`; o de `~/.local/bin` é x86_64 e não roda neste arm64): `git` (4 commits) e `dir`: **no leaks found** ✅.
 - Acessibilidade: contraste dos tokens aprovados medido na fase de proposta (todos ≥ 4,5:1 para texto; amarelo sobre branco 1,91:1 só como preenchimento).
 - SEO: —
@@ -90,5 +92,11 @@
 - Número do PR da VK-001: **#2** (registrado).
 - Autorizado: liberar `~/.config/gh` no sandbox para o `gh` e o push (a responsável edita o `settings.json`).
 
+## Pendências de configuração (decisão da responsável)
+- `allowLocalBinding: true` saiu do `settings.json`: sem ele o agente não roda e2e nem preview.
+- Proteções que saíram do `settings.json` em relação à VK-001: deny de `git rebase`, `gh repo delete`, `gh repo edit`, `npx`, `npm update`, `--force-with-lease`; `blockWritesOutsideWorkingDirectories`; ask de `curl`/`wget`.
+- `gh` usa token do Keychain com escopos amplos (`repo`, `workflow`, `gist`); sugestão: token fine-grained só deste repositório em `.claude/settings.local.json`.
+- O npm tenta consultar `registry.npmjs.org` (aviso de atualização); o sandbox bloqueia. Pode ser desligado com `npm config set update-notifier false`.
+
 ## Próxima ação
-PR #2 aguarda a revisão e a decisão de merge da responsável (o agente nunca faz merge). Próximo passo: apresentar o plano da VK-002 e aguardar autorização. Este registro entra no 1º commit da VK-002.
+VK-002: validação local da responsável → revisões independentes de QA e Security → push e PR (base `feature/VK-001-fundacao`, empilhado sobre o #2). Nunca fazer merge.
