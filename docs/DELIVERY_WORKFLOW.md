@@ -19,15 +19,15 @@
 
 ## Fase 2 — Ciclo por issue
 1. Apresentar plano da issue.
-2. Aguardar autorização explícita.
-3. Criar branch e implementar somente o escopo.
-4. Rodar testes disponíveis.
-5. Iniciar servidor local e fornecer instruções/URL acessível.
+2. Aguardar autorização explícita da responsável. A partir daqui, as operações rotineiras da issue não pedem nova autorização (`CLAUDE.md` › Autonomia operacional).
+3. Criar a issue no GitHub (se ainda não existir) e a branch; implementar somente o escopo.
+4. Rodar os testes disponíveis.
+5. Iniciar o servidor local e fornecer instruções/URL acessível.
 6. Aguardar validação humana.
-7. Após aprovação, preparar PR.
-8. Incluir issue, critérios, testes, segurança, screenshots reais e Excalidraw.
-9. Executar revisão independente de QA e Segurança.
-10. Corrigir falhas e atualizar o PR.
+7. Fazer os commits restantes (até cinco por PR, contando o último).
+8. Executar revisão independente de QA e Segurança; corrigir os achados.
+9. Gerar a imagem Excalidraw consolidada do PR e versioná-la no último commit (ver “Excalidraw”).
+10. Fazer push da branch e abrir o PR com issue, critérios, testes, segurança, screenshots reais (quando houver mudança visual) e a imagem consolidada.
 11. Entregar link do PR e relatório de uma linha.
 12. Apresentar plano da próxima issue e aguardar autorização.
 
@@ -48,10 +48,36 @@ O agente deve:
 - Não expor servidor de desenvolvimento publicamente por padrão.
 
 ## PR
-- Abrir somente depois de aprovação do preview.
+- Abrir somente depois da validação local pela responsável.
 - PR deve permanecer aberto.
 - Nunca fazer merge nem ativar auto-merge.
-- Descrição deve conter o Excalidraw editável e imagens reais de antes/depois quando houver mudança visual.
+- Descrição segue `docs/PR_TEMPLATE.md`: imagem Excalidraw consolidada com explicação visual e, quando houver mudança visual, screenshots reais de antes/depois.
 
 ## Estado
 Atualizar `PROJECT_STATUS.md` ao fim de cada etapa e antes de encerrar a sessão.
+
+
+## GitHub remoto: push, issues, PRs e Excalidraw
+
+A rede do sandbox permite somente os hosts GitHub listados em `.claude/settings.json`.
+
+### Operações rotineiras (autorizadas pela aprovação do plano da issue)
+- Consultar repositório, issues e PRs.
+- Criar e atualizar a issue da etapa; comentar para registrar resultados.
+- Fazer push da branch de trabalho da issue atual (`feature/VK-XXX-*`).
+- Abrir e atualizar o PR da issue.
+
+Antes de push: confirmar `git remote -v`, branch atual, repositório esperado e `git status`. Nunca fazer push para `main`, `master`, `production` ou outra branch protegida, nunca usar force push e nunca apagar branch remota.
+
+### Excalidraw: uma imagem consolidada por PR
+1. Concluir todas as alterações da issue e fazer os commits necessários (até cinco por PR).
+2. Rodar os testes e as revisões de QA e Security.
+3. Só então desenhar **uma única** imagem que represente o resultado final da issue/PR, e não o histórico dos commits: `docs/excalidraw/VK-XXX.excalidraw`.
+4. Exportar com `npm run diagram -- docs/excalidraw/VK-XXX.excalidraw` (gera `VK-XXX.png`). O `.excalidraw` corresponde exatamente ao PNG.
+5. Versionar os dois arquivos no **último** commit do PR.
+6. Na descrição do PR, incluir a imagem (Markdown apontando para o PNG na branch: `https://github.com/<dono>/<repo>/blob/<branch>/docs/excalidraw/VK-XXX.png?raw=true`) e uma explicação visual das mudanças.
+7. Não criar imagens intermediárias nem uma imagem por commit.
+
+Diagramas de referência permanentes (ex.: `docs/excalidraw/arquitetura.excalidraw`) só são atualizados quando a issue muda o que eles representam, e então entram na mesma regra (último commit).
+
+Se o GitHub não renderizar a imagem inline (por exemplo, repositório privado), incluir link clicável para o PNG e informar isso. Não inventar URLs de anexos nem usar endpoints não documentados; anexo pela interface web é ação da responsável.

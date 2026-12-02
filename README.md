@@ -34,6 +34,19 @@ O arquivo `.claude/settings.json` é uma configuração inicial conservadora, n�
 
 A rede está fechada para comandos sandboxed por padrão. Quando uma etapa autorizada exigir GitHub, domínio ou consulta de registro, avalie e autorize somente o host necessário, por tempo limitado. Não habilite navegação irrestrita.
 
+## Testes e scripts (sem dependências)
+
+Requer Node 22 ou mais recente e o Google Chrome instalado (outro caminho: variável `CHROME_PATH`). Nada é instalado.
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | Testes unitários (`node --test`, em `tests/unit/`) |
+| `npm run e2e` | Testes no Chrome headless via DevTools Protocol (`tests/e2e/`), com servidor só em 127.0.0.1 |
+| `npm run contrast` | Contraste WCAG de todos os pares de tokens nos dois temas |
+| `npm run diagram -- <arquivo.excalidraw>` | Exporta o diagrama em PNG ao lado do arquivo (ex.: `npm run diagram -- docs/excalidraw/VK-002.excalidraw`) |
+
+No Claude Code, `npm run e2e` e `npm run diagram` rodam fora do sandbox (`sandbox.excludedCommands`), porque o Chrome não inicia dentro dele no macOS (ver `docs/SECURITY_MODEL.md` §3).
+
 ## Limites permanentes
 
 - Nunca fazer merge.
@@ -48,3 +61,8 @@ A rede está fechada para comandos sandboxed por padrão. Quando uma etapa autor
 ## Importante sobre o prazo
 
 O prazo de 24 horas é uma meta. Não é autorização para remover etapas de qualidade, segurança ou aprovação. O primeiro passo é avaliar o escopo real do repositório.
+
+
+## GitHub remoto
+
+A configuração libera somente hosts do GitHub. Depois da aprovação do plano de uma issue, push da branch da issue, issue, PR e comentários são rotina; merge, deploy e push em `main` continuam bloqueados. Cada PR leva uma única imagem Excalidraw consolidada, gerada depois de todos os commits e revisões (`docs/DELIVERY_WORKFLOW.md`).

@@ -12,6 +12,7 @@ Siga `docs/SECURITY_MODEL.md`. Para cada PR verifique:
 - CSP e headers previstos; cookies (não deve haver).
 - Privacidade (LGPD): o formulário não retém dados; aviso presente.
 - Conteúdo falso ou não confirmado.
+- Configuração do agente: mudanças em `.claude/settings.json`, agentes ou regras de autorização devem manter os limites de `docs/SECURITY_MODEL.md` (sem merge, deploy, push em `main`, force push ou segredos versionados) e não liberar sockets, hosts ou caminhos além do necessário.
 
 Use Bash apenas para leitura e testes locais (grep, git diff, servidor local). Nunca teste sistemas externos, não acesse a internet, não instale nada.
 Relatório: achados com severidade (crítica/alta/média/baixa/info), evidência sanitizada e mitigação. Nunca copie um segredo para o relatório.

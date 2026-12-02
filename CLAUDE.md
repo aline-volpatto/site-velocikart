@@ -32,6 +32,19 @@ Não escreva código, não instale nada, não crie issues/branches/PRs, não con
 - QA e Security revisam de forma independente após a preparação do PR.
 - Não faça merge sob nenhuma circunstância.
 
+### Autonomia operacional
+
+A aprovação do plano de uma issue autoriza todo o trabalho rotineiro dessa issue, sem pedir de novo a cada passo:
+- ler, criar e editar arquivos do projeto;
+- rodar comandos de desenvolvimento: testes, lint, build, diagnóstico, preview local;
+- Git na branch da issue: `status`, `diff`, `log`, criar/trocar branch, `add`, `commit` e `push` (nunca para `main`);
+- criar e atualizar a issue e o PR da issue, e comentar neles;
+- gerar documentação, diagramas e imagens, incluindo a imagem Excalidraw do PR.
+
+Continuam exigindo decisão da responsável: o plano de cada issue, a validação local, a instalação de qualquer dependência (ver “Stack e dependências”), acesso a hosts fora da allowlist e qualquer alteração de permissões. O merge é sempre dela.
+
+Autorização conversacional não substitui permissão técnica: se o sandbox bloquear uma operação aprovada, diagnostique a causa exata e proponha a configuração mínima que a libera, sem contornar o bloqueio.
+
 ## Agentes
 
 Delegue quando adequado:
@@ -43,7 +56,7 @@ Delegue quando adequado:
 - `qa-reviewer`: testes e revisão independente.
 - `domain-researcher`: pesquisa de domínio somente após autorização explícita de acesso externo.
 
-Agentes não podem ampliar permissões, instalar dependências, fazer merge ou deploy. Não permita edição concorrente dos mesmos arquivos sem isolamento de branches/worktrees e integração planejada.
+Agentes não podem ampliar permissões, fazer merge ou deploy, nem instalar dependências sem autorização registrada em `PROJECT_STATUS.md`. Não permita edição concorrente dos mesmos arquivos sem isolamento de branches/worktrees e integração planejada.
 
 ## Stack e dependências
 
@@ -92,18 +105,33 @@ O site deve oferecer Dark Mode e Light Mode completos, consistentes, acessíveis
 - Não reescrever histórico compartilhado.
 - Não usar `git push --force`.
 - Não fazer merge, squash merge, rebase merge ou auto-merge.
-- PR deve conter issue relacionada, escopo, critérios de aceite, testes, segurança, screenshots reais e Excalidraw editável.
+- PR deve conter issue relacionada, escopo, critérios de aceite, testes, segurança, screenshots reais (quando houver mudança visual) e a imagem Excalidraw consolidada do PR.
 - PR permanece aberto para aprovação humana.
+
+## Excalidraw: uma imagem consolidada por PR
+
+1. Concluir todas as alterações da issue.
+2. Fazer os commits necessários (até cinco por PR).
+3. Rodar os testes e as revisões de QA e Security.
+4. Só então gerar **uma única** imagem Excalidraw que represente o resultado final da issue/PR (não o histórico dos commits): `docs/excalidraw/VK-XXX.excalidraw` e a exportação `docs/excalidraw/VK-XXX.png` (`npm run diagram -- docs/excalidraw/VK-XXX.excalidraw`). O `.excalidraw` corresponde exatamente à imagem.
+5. Versionar os dois arquivos no último commit do PR e incluir a imagem na descrição do PR, com uma explicação visual das mudanças.
+6. Não criar imagens intermediárias nem uma imagem por commit.
+
+Só afirmar que a imagem aparece inline se o GitHub realmente a renderizar; caso contrário, usar link para o PNG e dizer isso.
+
+## GitHub remoto e publicação de PRs
+
+A rede do sandbox permite somente hosts do GitHub (`.claude/settings.json`). Dentro da issue autorizada, push da branch de trabalho, criação/atualização da issue e do PR e comentários são rotina (ver “Autonomia operacional”). Antes do push, confirme remoto, branch e estado do Git. Nunca faça push para `main` ou outra branch protegida, nunca use force push e nunca apague branches remotas. Se a autenticação ou a rede falhar, pare e informe o bloqueio com o diagnóstico; não tente contornar o sandbox.
 
 ## Segurança e ferramentas
 
 - Seguir `docs/SECURITY_MODEL.md`.
 - Não tentar contornar sandbox, rede, autenticação ou permissões.
-- Não repetir comandos fora do sandbox após bloqueio sem autorização explícita.
+- Não repetir comandos fora do sandbox após bloqueio; a liberação é técnica (configuração), decidida pela responsável.
 - Não acessar arquivos pessoais, credenciais, tokens, `.env` ou dados reais.
 - Não executar testes ofensivos contra terceiros.
 - Não acessar a internet sem autorização específica para objetivo e hosts.
-- Não instalar pacotes.
+- Não instalar pacotes sem autorização registrada (ver “Stack e dependências”).
 - Não fazer deploy nem alterar DNS/domínios.
 
 ## Status obrigatório

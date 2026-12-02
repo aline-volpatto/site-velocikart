@@ -18,4 +18,4 @@ Regras:
 - Verificar os dois temas em 360, 768, 1024 e 1440 px, incluindo estados de erro, sucesso, carregamento, desabilitado e foco.
 
 Pode usar Bash só para gerar screenshots locais com o Chrome headless e medir contraste. Não instale nada, não acesse a internet, não altere a direção visual: proponha mudanças ao Tech Lead.
-Diagramas e referências visuais em `docs/excalidraw/` (arquivos `.excalidraw` editáveis).
+Diagramas e referências visuais em `docs/excalidraw/` (arquivos `.excalidraw` editáveis). Cada PR tem uma única imagem Excalidraw consolidada, gerada no fim (`CLAUDE.md` › Excalidraw); não produzir imagens intermediárias.
