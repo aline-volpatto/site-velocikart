@@ -1,0 +1,49 @@
+{
+  "$comment": "Tokens de DESIGN_SYSTEM.md §3 e pares que precisam de contraste. Fonte provisória: a partir da VK-004 os valores passam a vir de assets/css/tokens.css. 'text' exige 4,5:1 e 'ui' exige 3:1 (WCAG 2.2: 1.4.3 e 1.4.11). Fora da verificação, por regra do Design System: --color-border (decorativa), texto desabilitado (isento pela WCAG) e --color-primary-action sobre o fundo (o amarelo é só preenchimento atrás de texto preto).",
+  "themes": {
+    "dark": {
+      "--color-background": "#000000",
+      "--color-surface": "#141414",
+      "--color-surface-raised": "#1F1F1F",
+      "--color-text-primary": "#FFFFFF",
+      "--color-text-secondary": "#B3B3B3",
+      "--color-text-accent": "#FDAB01",
+      "--color-border": "#333333",
+      "--color-border-strong": "#8A8A8A",
+      "--color-primary-action": "#FDAB01",
+      "--color-on-primary-action": "#000000",
+      "--color-focus-ring": "#FDAB01"
+    },
+    "light": {
+      "--color-background": "#FFFFFF",
+      "--color-surface": "#F5F5F5",
+      "--color-surface-raised": "#FFFFFF",
+      "--color-text-primary": "#000000",
+      "--color-text-secondary": "#4D4D4D",
+      "--color-text-accent": "#000000",
+      "--color-border": "#D9D9D9",
+      "--color-border-strong": "#6B6B6B",
+      "--color-primary-action": "#FDAB01",
+      "--color-on-primary-action": "#000000",
+      "--color-focus-ring": "#000000"
+    }
+  },
+  "pairs": [
+    { "fg": "--color-text-primary", "bg": "--color-background", "kind": "text" },
+    { "fg": "--color-text-primary", "bg": "--color-surface", "kind": "text" },
+    { "fg": "--color-text-primary", "bg": "--color-surface-raised", "kind": "text" },
+    { "fg": "--color-text-secondary", "bg": "--color-background", "kind": "text" },
+    { "fg": "--color-text-secondary", "bg": "--color-surface", "kind": "text" },
+    { "fg": "--color-text-secondary", "bg": "--color-surface-raised", "kind": "text" },
+    { "fg": "--color-text-accent", "bg": "--color-background", "kind": "text" },
+    { "fg": "--color-text-accent", "bg": "--color-surface", "kind": "text" },
+    { "fg": "--color-text-accent", "bg": "--color-surface-raised", "kind": "text" },
+    { "fg": "--color-on-primary-action", "bg": "--color-primary-action", "kind": "text" },
+    { "fg": "--color-border-strong", "bg": "--color-background", "kind": "ui" },
+    { "fg": "--color-border-strong", "bg": "--color-surface", "kind": "ui" },
+    { "fg": "--color-border-strong", "bg": "--color-surface-raised", "kind": "ui" },
+    { "fg": "--color-focus-ring", "bg": "--color-background", "kind": "ui" },
+    { "fg": "--color-focus-ring", "bg": "--color-surface", "kind": "ui" },
+    { "fg": "--color-focus-ring", "bg": "--color-surface-raised", "kind": "ui" }
+  ]
+}

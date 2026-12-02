@@ -151,7 +151,7 @@ Uma issue só é concluída quando:
 - Testes executados e resultados reais registrados.
 - Segurança revisada.
 - Documentação atualizada.
-- Excalidraw atualizado com antes/depois quando houver mudança visual.
+- Uma imagem Excalidraw consolidada por PR, gerada após todos os commits e revisões (`docs/DELIVERY_WORKFLOW.md` › Excalidraw); screenshots reais de antes/depois quando houver mudança visual.
 - Preview local fornecido e validado pela responsável.
 - PR aberto após validação humana.
 - PR tem no máximo cinco commits.

@@ -1,0 +1,32 @@
+# Segredos e ambiente
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.npmrc
+credentials*.json
+
+# Claude Code: configurações pessoais (o settings.json do projeto é versionado)
+.claude/settings.local.json
+.claude/.cc-writes/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependências e artefatos
+node_modules/
+coverage/
+tests/e2e/__output__/
+*.log
+
+# Arquivos-fonte pesados da marca (não vão para o repositório público)
+*.cdr
+*.mp4
+*.mov

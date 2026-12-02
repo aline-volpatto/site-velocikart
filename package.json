@@ -1,0 +1,15 @@
+{
+  "name": "velocikart-site",
+  "private": true,
+  "description": "Site institucional da Velocikart (estático, sem build, sem dependências).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.mjs\"",
+    "e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.test.mjs\"",
+    "contrast": "node scripts/contrast-check.mjs",
+    "diagram": "node scripts/excalidraw-to-png.mjs"
+  }
+}

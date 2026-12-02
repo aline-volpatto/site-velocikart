@@ -8,12 +8,12 @@ Não redesenhar, distorcer, inclinar, recortar ou recolorir o logo. Preservar pr
 
 ## 2. Paleta
 
-Amostra dominante do PNG recebido:
-- Amarelo: `#FDAB00` — RGB `253, 171, 0`.
+Confirmada no arquivo vetorial original (`brand/velocikart-logo-oficial.pdf`, operador `0.9922 0.6706 0.0039` em DeviceRGB) e na paleta do arquivo CorelDRAW (`R253 G171 B1`):
+- Amarelo: `#FDAB01` — RGB `253, 171, 1`.
 - Preto: `#000000`.
 - Branco: `#FFFFFF`.
 
-O valor `#FDAB00` foi extraído da cor dominante do preview raster. Confirmar contra o arquivo de origem em alta qualidade antes de fixar como valor oficial definitivo.
+Confirmado em 02/12/2026; substitui a estimativa inicial tirada do preview raster. **Valores aprovados, tokens semânticos e contrastes medidos: `DESIGN_SYSTEM.md` (raiz).** Este documento guarda as regras de governança da marca.
 
 Não introduzir azul, verde, vermelho, roxo, laranja ou dourado como cores de marca. Neutros funcionais podem ser usados para superfícies, bordas e texto secundário.
 
@@ -58,7 +58,7 @@ Os tokens são nomes semânticos; valores finais devem ser definidos e testados 
 
 ```css
 :root {
-  --brand-yellow: #FDAB00;
+  --brand-yellow: #FDAB01;
   --brand-black: #000000;
   --brand-white: #FFFFFF;
 
@@ -83,7 +83,7 @@ Os tokens são nomes semânticos; valores finais devem ser definidos e testados 
 }
 ```
 
-Nota: estes são valores iniciais de design, não uma garantia de conformidade de contraste. Medir cada combinação real antes de aprovar. Não usar amarelo em texto pequeno sobre branco sem validar contraste.
+Nota: estes foram os valores iniciais sugeridos. A proposta v3 aprovada definiu os valores finais em `DESIGN_SYSTEM.md` §3 (por exemplo, no Light a ação primária é amarela com texto e contorno pretos). Estes são valores iniciais de design, não uma garantia de conformidade de contraste. Medir cada combinação real antes de aprovar. Não usar amarelo em texto pequeno sobre branco sem validar contraste.
 
 ## 6. Comportamento dos temas
 

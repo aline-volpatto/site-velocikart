@@ -27,10 +27,17 @@ Passos:
 - Achados:
 - Limitações:
 
-## Antes e depois
+## Visão consolidada (Excalidraw)
+Uma única imagem que representa o resultado final desta issue/PR, gerada depois de todos os commits e das revisões.
+
+![VK-XXX](https://github.com/<dono>/<repo>/blob/<branch>/docs/excalidraw/VK-XXX.png?raw=true)
+
+- Editável: `docs/excalidraw/VK-XXX.excalidraw` (corresponde exatamente à imagem)
+- Explicação visual: o que cada parte do diagrama mostra e o que mudou.
+
+## Antes e depois (somente com mudança visual)
 - Screenshot real antes:
 - Screenshot real depois:
-- Excalidraw editável: `docs/excalidraw/...`
 
 ## Riscos / limitações
 ...
