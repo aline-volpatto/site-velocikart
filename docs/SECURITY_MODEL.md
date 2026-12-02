@@ -19,9 +19,11 @@ Para isolamento real:
 
 ## 3. Configuração de projeto
 
-`.claude/settings.json` habilita sandbox, falha se indisponível, desabilita retry fora do sandbox e mantém lista de domínios permitidos vazia.
+`.claude/settings.json` habilita sandbox, falha se indisponível e desabilita retry fora do sandbox. A lista de domínios permitidos contém somente `github.com` e `api.github.com`, liberados pela autorização A4 (push de branches, issues e PRs; merge continua proibido). Qualquer outro host exige autorização específica.
 
-Compatibilidade: a opção `permissions.blockWritesOutsideWorkingDirectories` requer Claude Code v2.1.314 ou posterior e foi omitida desta configuração base para evitar falha em instalações mais antigas. Atualize somente após autorização e valide a versão instalada. A opção de bloquear leituras fora do diretório de trabalho também depende de versão compatível.
+Compatibilidade: a opção `permissions.blockWritesOutsideWorkingDirectories` requer Claude Code v2.1.314 ou posterior. Ela está habilitada desde a VK-001, validada na versão instalada (2.1.334, em 02/12/2026). A opção de bloquear leituras fora do diretório de trabalho também depende de versão compatível.
+
+Limitação conhecida: as regras `deny` do Bash comparam prefixos de comando e não substituem a proteção da branch `main` no GitHub, que é a barreira efetiva contra merge.
 
 Confirme:
 - `/status`

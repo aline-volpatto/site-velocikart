@@ -1,8 +1,8 @@
 # Velocikart — Project Status
 
-**Última atualização:** 02/12/2026 — diagnóstico e planejamento técnico concluídos (Fase 0/1)
+**Última atualização:** 02/12/2026 — VK-001 revisada por QA e Security; PR aguardando abertura
 **Prazo-alvo:** 24 horas. Estimativa: ~17 h de trabalho do agente + tempo de aprovações (ver `docs/PLANEJAMENTO.md` §9)
-**Estado geral:** VK-001 **validada pela responsável** (02/12/2026). Próximo passo: reiniciar o Claude Code dentro da pasta do projeto (carrega agentes e sandbox), depois abrir o PR e acionar QA e Security.
+**Estado geral:** VK-001 validada pela responsável e aprovada por QA e Security (com ressalvas, 02/12/2026). Falta o push e a abertura do PR.
 
 ## Decisões já tomadas
 - [x] Proposta visual apresentada e aprovada pela responsável; não reapresentar nem reiniciar a exploração visual. Implementar fielmente a proposta existente.
@@ -30,7 +30,7 @@
 ## Issues
 | Sequência interna | Issue GitHub | Título | Estado | Dependências | PR | Commits |
 |---|---|---|---|---|---|---|
-| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | validada localmente · PR a abrir | — | — | 4/5 |
+| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | QA ✅ · Security ✅ · PR a abrir | — | — | 5/5 |
 | VK-002 | — | Infraestrutura de testes (zero dependências) | planejada | VK-001 | — | 0/5 |
 | VK-003 | — | Logo e ativos da marca para web | planejada | VK-002 | — | 0/5 |
 | VK-004 | — | Tokens, base e tipografia | planejada | VK-003, A2 | — | 0/5 |
@@ -51,7 +51,7 @@
 
 **Issue atual:** VK-001 (autorizada em 02/12/2026), na branch `feature/VK-001-fundacao`.
 **Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = estado inicial (37f7d4b).
-**Branches / PRs:** `feature/VK-001-fundacao` (4 commits); PR ainda não aberto.
+**Branches / PRs:** `feature/VK-001-fundacao` (5/5 commits, limite atingido); PR ainda não aberto. O push pelo sandbox falha: o helper de credencial do git é o `gh`, e o sandbox bloqueia a leitura de `~/.config/gh`. Push e PR ficam com a responsável.
 **Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`), só nesta máquina.
 
 ## Qualidade
@@ -72,10 +72,17 @@
 - Para a checklist da proprietária, depois de no ar: dados da pista (300 m, 6,5 HP) · baterias · avaliações reais · aviso de privacidade (rascunho do Claude) · fotos e vídeos · domínio · ativação da indexação.
 
 ## Riscos e bloqueios
-- **Alto:** agentes QA e Security e o sandbox ausentes (A1).
+- ~~Alto: agentes QA e Security e o sandbox ausentes (A1)~~ → resolvido na VK-001.
+- **Médio:** proteção da branch `main` no GitHub não verificada; as regras `deny` do Bash são só por prefixo (Security B1).
+- **Baixo:** `brand/velocikart-logo-oficial.pdf` (repositório público) tem o nome do autor da arte nos metadados; a responsável decide se fica (Security B3).
+- **Baixo:** o preview serve a raiz inteira, incluindo `.git/`, só em loopback; a VK-018 deve publicar só os arquivos do site.
 - **Alto para o prazo:** conteúdo de negócio pendente.
 - **Médio:** fontes sem autorização (bloqueia VK-004); muitas aprovações sequenciais dentro de 24 h.
 - Detalhes em `docs/PLANEJAMENTO.md` §10.
 
+## Revisões VK-001 (02/12/2026)
+- QA (`qa-reviewer`): **aprovado com ressalvas**. 0 alto · 1 médio (SECURITY_MODEL × settings, corrigido) · 3 baixos (preview serve `.git/`; status desatualizado, corrigido; `Refs #1` ausente em 1 commit).
+- Security (`security-engineer`): **aprovado com pendências**. 0 crítico/alto · M1 (mesmo item, corrigido no doc) · B1 deny-list por prefixo · B2 deny de leitura estreito (`~/.gnupg`, `~/.netrc`, `~/.git-credentials` etc.; o `settings.json` só pode ser editado pela responsável) · B3 metadados do PDF · B4 preview · B5 `.gitignore` (corrigido) · gitleaks limpo.
+
 ## Próxima ação
-Na nova sessão (iniciada na pasta do projeto): commitar este status, push de `feature/VK-001-fundacao`, abrir o PR (template `docs/PR_TEMPLATE.md`, `Closes #1`), acionar `qa-reviewer` e `security-engineer`. Nunca fazer merge.
+A responsável faz o push e abre o PR (corpo pronto, ver a conversa). Depois, registrar o número do PR aqui na próxima issue (o limite de commits da VK-001 já foi atingido). Nunca fazer merge.
