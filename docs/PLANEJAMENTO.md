@@ -367,3 +367,44 @@ A nota “4,4 / 384” vem de uma ficha de ~9 anos e **não será usada**. A se�
 
 ### Checklist da proprietária (ajustes depois de no ar)
 Horário · dados da pista (300 m, 6,5 HP) · baterias (tipos, durações, valores) · avaliações reais e link oficial de avaliação · aviso de privacidade · fotos e vídeos com direito de uso · domínio · ativação da indexação.
+
+## Revisão 2 — execução em ondas (02/12/2026)
+
+Aprovada pela responsável ("A- sim. B-F1 C-Sim D-Ok"), depois do merge do PR #2 (VK-001 + VK-002) na `main`.
+
+**A. Governança**
+- **Ondas em vez de ordem estrita.** Todo PR parte da `main` e nenhum é empilhado.
+- **Esqueleto dentro da VK-004.** Arquivos por componente e regiões marcadas no HTML, para que cada issue só toque o que é dela.
+- **`whatsapp.js` antecipado da VK-007 para a VK-004.** Junto vem o `business.js`, fonte única dos dados de contato.
+- **Status por issue** em `docs/status/VK-XXX.md`. O Tech Lead consolida o `PROJECT_STATUS.md` uma vez por onda.
+- **Screenshots** versionados em `docs/screenshots/VK-XXX/`.
+
+**B. Fontes (F1).** Os woff2 com subset latin vêm do Google Fonts (`fonts.googleapis.com` e `fonts.gstatic.com`). A responsável libera os hosts no `settings.json` só durante o download. Origem e SHA-256 ficam registrados em `assets/fonts/FONTES.md`.
+
+**C. v3 × Design System**
+- **Cinzas:** valem os do `DESIGN_SYSTEM.md` §3, não os da v3.
+- **Acessibilidade acima da v3:**
+  - links do footer sublinhados;
+  - contorno preto no botão de tema ativo, no Light;
+  - alvos de toque de no mínimo 24×24 px;
+  - prefixos "Erro:" e "Pronto:" nas mensagens.
+- **Mobile**, que a v3 não tem: derivado dos componentes da v3 e aprovado no preview.
+
+**D. Conteúdo**
+- **Confirmados:**
+  - "Perequê · Porto Belo/SC";
+  - "seg e ter fechado";
+  - os textos do hero da v3: "Acelere na pista indoor", "Pista coberta, chuva ou sol. Escolha a bateria e agende pelo WhatsApp." e a mensagem padrão do WhatsApp.
+- **Pista:** entra sem números até a proprietária confirmar. Texto de apoio: "Kart indoor em pista coberta: dá para correr com chuva ou sol."
+- **Baterias:** só o CTA "Consulte pelo WhatsApp".
+- **Avaliações:** sem link oficial de avaliação, a seção fica oculta.
+- **Formulário:** a capacidade de pilotos continua pendente; o limite é definido no plano da VK-012.
+- **Domínio e endereço do site:** pendentes. Precisam ser definidos até a onda 2.
+
+| Onda | Issues (PRs em paralelo) | Começa após |
+|---|---|---|
+| 0 | VK-003 ‖ VK-004 | merge do #2 ✅ |
+| 1 | VK-005, 006, 007, 008, 009, 010, 011, 012, 013, 015 | merge da onda 0 |
+| 2 | VK-014 | merge de 005, 006 e 007 |
+| 3 | VK-017 | merge de todas |
+| — | VK-018 | VK-017 + autorização de publicação |

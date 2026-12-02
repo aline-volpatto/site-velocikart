@@ -54,7 +54,14 @@ O agente deve:
 - Descrição segue `docs/PR_TEMPLATE.md`: imagem Excalidraw consolidada com explicação visual e, quando houver mudança visual, screenshots reais de antes/depois.
 
 ## Estado
-Atualizar `PROJECT_STATUS.md` ao fim de cada etapa e antes de encerrar a sessão.
+Cada issue atualiza `docs/status/VK-XXX.md` ao fim de cada etapa. O Tech Lead consolida `PROJECT_STATUS.md` uma vez por onda e antes de encerrar a sessão.
+
+## Execução em ondas
+
+- Issues da mesma onda rodam em paralelo, cada uma numa worktree isolada criada pelo Claude Code (`.claude/worktrees/`, fora do Git) e com PR próprio a partir da `main`.
+- Cada issue só edita os próprios arquivos e a própria região marcada (`<!-- @region VK-0XX nome:start/end -->`) das páginas HTML.
+- A responsável valida e faz o merge na ordem que quiser dentro da onda. A onda seguinte parte da `main` atualizada.
+- Depois de cada onda: rodada de integração na `main` (`npm test`, `npm run e2e`, `npm run contrast`).
 
 
 ## GitHub remoto: push, issues, PRs e Excalidraw

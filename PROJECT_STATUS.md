@@ -1,8 +1,8 @@
 # Velocikart — Project Status
 
-**Última atualização:** 02/12/2026 — VK-002 (#3): correções prontas, revisão de governança feita; aguardando nova configuração do sandbox para o último commit
+**Última atualização:** 02/12/2026 — onda 0 (VK-003 ‖ VK-004) em andamento
 **Prazo-alvo:** 24 horas. Estimativa: ~17 h de trabalho do agente + tempo de aprovações (ver `docs/PLANEJAMENTO.md` §9)
-**Estado geral:** VK-001 validada pela responsável e aprovada por QA e Security (com ressalvas, 02/12/2026). Push feito e PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) aberto pela responsável; aguarda aprovação humana.
+**Estado geral:** VK-001 e VK-002 na `main` (PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2), merge commit `f002c89`, 02/12/2026 23:09 UTC). Execução em ondas aprovada (`docs/PLANEJAMENTO.md` › Revisão 2); onda 0 em andamento.
 
 ## Decisões já tomadas
 - [x] Proposta visual apresentada e aprovada pela responsável; não reapresentar nem reiniciar a exploração visual. Implementar fielmente a proposta existente.
@@ -19,6 +19,8 @@
 | 02/12/2026 | Kit de governança (`CLAUDE.md`, `docs/`) adicionado; diagnóstico e planejamento em `docs/PLANEJAMENTO.md` |
 | 02/12/2026 | Revisão das regras de autonomia: autonomia operacional por issue aprovada, uma imagem Excalidraw consolidada por PR (no último commit), diagnóstico do socket do Chrome e proposta de `settings.json` |
 | 02/12/2026 | Planejamento aprovado; autorizações A1–A4 concedidas, A5 dispensada (responsável pesquisa o domínio). Decisões em `docs/PLANEJAMENTO.md` › Revisão 1 |
+| 02/12/2026 | PR #2 (VK-001 + VK-002) mergeado na `main`; issue #3 fechada manualmente. React considerado e descartado: mantida a arquitetura nativa |
+| 02/12/2026 | Execução em ondas aprovada (Revisão 2): A governança · B fontes F1 · C v3×DS · D conteúdo |
 
 ## Governança
 - [x] Diagnóstico entregue (`docs/PLANEJAMENTO.md` §1)
@@ -31,29 +33,28 @@
 ## Issues
 | Sequência interna | Issue GitHub | Título | Estado | Dependências | PR | Commits |
 |---|---|---|---|---|---|---|
-| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | QA ✅ · Security ✅ · PR aberto, aguardando aprovação | — | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 |
-| VK-002 | [#3](https://github.com/aline-volpatto/site-velocikart/issues/3) | Infraestrutura de testes (zero dependências) | QA ✅ · Security ✅ (com ressalvas) · correções aplicadas · PR a abrir | VK-001 | — | 5/5 |
-| VK-003 | — | Logo e ativos da marca para web | planejada | VK-002 | — | 0/5 |
-| VK-004 | — | Tokens, base e tipografia | planejada | VK-003, A2 | — | 0/5 |
-| VK-005 | — | Sistema de temas Dark/Light | planejada | VK-004 | — | 0/5 |
-| VK-006 | — | Header e navegação (desktop e mobile) | planejada | VK-005 | — | 0/5 |
-| VK-007 | — | Footer e dados de contato centralizados | planejada | VK-006, conteúdo | — | 0/5 |
-| VK-008 | — | Hero com bandeira ondulando | planejada | VK-007 | — | 0/5 |
-| VK-009 | — | Seção “A pista” | planejada | VK-008, conteúdo | — | 0/5 |
-| VK-010 | — | Seção “Baterias” | planejada | VK-009, conteúdo | — | 0/5 |
-| VK-011 | — | Seção “Lanchonete” | planejada | VK-010 | — | 0/5 |
-| VK-012 | — | Formulário de orçamento para empresas | planejada | VK-011 | — | 0/5 |
-| VK-013 | — | Seção “Avaliações” | planejada | VK-012, conteúdo | — | 0/5 |
-| VK-014 | — | Privacidade e 404 | planejada | VK-013, conteúdo | — | 0/5 |
-| VK-015 | — | SEO completo com indexação desligada | planejada | VK-014 (domínio informado pela responsável) | — | 0/5 |
+| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | ✅ na `main` | — | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 |
+| VK-002 | [#3](https://github.com/aline-volpatto/site-velocikart/issues/3) | Infraestrutura de testes (zero dependências) | ✅ na `main` (via #4 → #2) | VK-001 | [#4](https://github.com/aline-volpatto/site-velocikart/pull/4) | 5/5 |
+| VK-003 | [#5](https://github.com/aline-volpatto/site-velocikart/issues/5) | Logo e ativos da marca para web | **onda 0 · em implementação** | — | — | 0/5 |
+| VK-004 | [#6](https://github.com/aline-volpatto/site-velocikart/issues/6) | Tokens, tipografia e esqueleto do site | **onda 0 · em implementação** | A2 (F1) | — | 0/5 |
+| VK-005 | — | Sistema de temas Dark/Light | onda 1 | VK-004 | — | 0/5 |
+| VK-006 | — | Header e navegação (desktop e mobile) | onda 1 | VK-003, VK-004 | — | 0/5 |
+| VK-007 | — | Footer e dados de contato | onda 1 | VK-003, VK-004 | — | 0/5 |
+| VK-008 | — | Hero com bandeira ondulando | onda 1 | VK-004 | — | 0/5 |
+| VK-009 | — | Seção “A pista” (sem números) | onda 1 | VK-004 | — | 0/5 |
+| VK-010 | — | Seção “Baterias” (só CTA) | onda 1 | VK-004 | — | 0/5 |
+| VK-011 | — | Seção “Lanchonete” | onda 1 | VK-004 | — | 0/5 |
+| VK-012 | — | Formulário de orçamento para empresas | onda 1 | VK-004; capacidade de pilotos | — | 0/5 |
+| VK-013 | — | Seção “Avaliações” (oculta sem link oficial) | onda 1 | VK-004 | — | 0/5 |
+| VK-014 | — | Privacidade e 404 | onda 2 | VK-005, 006, 007; domínio | — | 0/5 |
+| VK-015 | — | SEO completo com indexação desligada | onda 1 | VK-003, VK-004 | — | 0/5 |
 | VK-016 | — | Pesquisa de domínio (relatório) | **cancelada**: a responsável fará | — | — | — |
-| VK-017 | — | Auditoria final e hardening | planejada | VK-015 | — | 0/5 |
+| VK-017 | — | Auditoria final e hardening | onda 3 | todas | — | 0/5 |
 | VK-018 | — | Publicação (GitHub Pages, indexação desligada) | planejada | VK-017 + autorização específica de publicação | — | 0/5 |
 
-**Issue atual:** VK-002 (autorizada em 02/12/2026), issue #3, na branch `feature/VK-002-testes`, criada a partir de `feature/VK-001-fundacao` porque o PR #2 ainda não teve merge (PR empilhado).
-**Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = estado inicial (37f7d4b).
-**Branches / PRs:** `feature/VK-001-fundacao` (5/5 commits, limite atingido), enviada ao `origin` → PR [#2](https://github.com/aline-volpatto/site-velocikart/pull/2), aberto em 02/12/2026. O push pelo sandbox falha: o helper de credencial do git é o `gh`, e o sandbox bloqueia a leitura de `~/.config/gh`. Push e PR ficam com a responsável.
-**Branch VK-002:** `feature/VK-002-testes`, 5/5 commits (limite atingido), ainda não enviada. Desvio do plano: CDP por `--remote-debugging-pipe` em vez de WebSocket (registrado no PLANEJAMENTO).
+**Onda atual:** 0 — VK-003 (#5) e VK-004 (#6), autorizadas em 02/12/2026 (Revisão 2).
+**Repositório:** https://github.com/aline-volpatto/site-velocikart (público). `main` = `f002c89`. Proteção da `main` confirmada (PR obrigatório).
+**Branches:** `feature/VK-003-logo-ativos` (worktree isolada do agente) · `feature/VK-004-base` (pasta principal). Ambas a partir de `origin/main`. Andamento detalhado em `docs/status/VK-XXX.md`.
 **Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`), só nesta máquina.
 
 ## Qualidade
@@ -69,19 +70,21 @@
 ## Autorizações
 - Concedidas (02/12/2026): A1 restaurar `.claude/` · A2 baixar fontes · A3 git na pasta existente · A4 GitHub público “Site Velocikart” (push, issues, PRs; sem merge).
 - Dispensada: A5 (a responsável pesquisa o domínio).
+- A2 (fontes) na forma F1: aguardando a liberação temporária dos hosts do Google Fonts no `settings.json` (feita pela responsável).
 - Pendentes: publicação (VK-018) · Lighthouse CLI pontual (opcional) · direito de uso de fotos e vídeos.
 
 ## Conteúdo
-- Confirmado: horário qua–dom 15h–21h (Google/Instagram) · Instagram @velocikart.racing · WhatsApp (47) 99722-4651 · endereço Av. Gov. Celso Ramos, 345 · lanchonete (pastéis e bebidas).
+- Confirmado: horário qua–dom 15h–21h, seg e ter fechado · Instagram @velocikart.racing · WhatsApp (47) 99722-4651 · endereço Av. Gov. Celso Ramos, 345 · Perequê · Porto Belo/SC · lanchonete (pastéis e bebidas) · textos do hero da v3 (Revisão 2).
+- Pendente: capacidade máxima de pilotos (VK-012) · link oficial de avaliação no Google (VK-013; sem ele a seção fica oculta) · domínio (até a onda 2).
 - Para a checklist da proprietária, depois de no ar: dados da pista (300 m, 6,5 HP) · baterias · avaliações reais · aviso de privacidade (rascunho do Claude) · fotos e vídeos · domínio · ativação da indexação.
 
 ## Riscos e bloqueios
 - ~~Alto: agentes QA e Security e o sandbox ausentes (A1)~~ → resolvido na VK-001.
-- **Médio:** proteção da branch `main` no GitHub não verificada; as regras `deny` do Bash são só por prefixo (Security B1).
+- ~~Médio: proteção da `main` não verificada~~ → confirmada pela responsável (02/12/2026). As regras `deny` do Bash continuam só por prefixo (Security B1).
 - **Baixo:** `brand/velocikart-logo-oficial.pdf` (repositório público) tem o nome do autor da arte nos metadados; a responsável decide se fica (Security B3).
 - **Baixo:** o preview serve a raiz inteira, incluindo `.git/`, só em loopback; a VK-018 deve publicar só os arquivos do site.
 - **Alto para o prazo:** conteúdo de negócio pendente.
-- **Médio:** fontes sem autorização (bloqueia VK-004); muitas aprovações sequenciais dentro de 24 h.
+- **Médio:** fontes (F1) dependem de a responsável liberar `fonts.googleapis.com` e `fonts.gstatic.com` no `settings.json`; fila de validação humana na onda 1 (até 10 PRs).
 - Detalhes em `docs/PLANEJAMENTO.md` §10.
 
 ## Revisões VK-001 (02/12/2026)
@@ -105,4 +108,4 @@
 - Pendente da responsável: revogar o token antigo (`gho_…`) e confirmar a proteção da `main` (o agente não usa `gh api`).
 
 ## Próxima ação
-VK-002: 5º e último commit com as correções de QA/Security, a revisão de governança e a imagem consolidada `docs/excalidraw/VK-002.{excalidraw,png}`; push e PR (base `feature/VK-001-fundacao`). Nunca fazer merge.
+Onda 0 em andamento: VK-003 (agente em worktree) e VK-004 (pasta principal). Ao terminar: testes, QA e Security, Excalidraw, validação local da responsável e, depois dela, os PRs. A onda 1 começa após o merge das duas.
