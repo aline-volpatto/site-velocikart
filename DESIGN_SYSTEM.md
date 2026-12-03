@@ -73,7 +73,29 @@ A paleta tem três cores, então os estados **não dependem de cor**:
 ## 6. Logo
 - Usar apenas o arquivo oficial, sem redesenhar, recortar, inclinar ou recolorir. Manter a proporção (largura ≈ 1,064 × altura).
 - Uma única versão serve aos dois temas: a borda externa amarela isola o triângulo tanto no fundo preto quanto no branco.
-- Para a implementação, exportar SVG a partir do PDF vetorial (o PNG atual é só para a proposta).
+- Na implementação vale o PNG 1x/2x gerado do PDF vetorial (abaixo); o PNG de `brand/` é só para a proposta. O SVG extraído do PDF é opcional e fica para depois.
+
+### Ativos gerados (VK-003)
+Gerados do vetor oficial `brand/velocikart-logo-oficial.pdf` (CropBox 894,8986 × 840,7345 pt, proporção medida **1,0644:1**) com:
+
+```sh
+bash scripts/brand-assets.sh
+```
+
+O script usa só ferramentas nativas do macOS (`osascript -l JavaScript` com AppKit) e o Node do projeto: `scripts/pdf-box.mjs` lê o tamanho exato da página, `scripts/brand-render.js` desenha o PDF a 4096 px de altura em sRGB e reduz em passos de 2× com filtro bilinear (sem halo de cor), e `scripts/png-tools.mjs` valida cada PNG e remove todos os metadados (ficam só IHDR, sRGB, IDAT e IEND). Tudo é gerado numa pasta temporária e só vai para `assets/img/` se todas as etapas passarem. A saída é idêntica byte a byte a cada execução. Não editar os PNGs à mão: regerar.
+
+| Arquivo (`assets/img/`) | Tamanho (px) | Fundo | Uso |
+|---|---|---|---|
+| `logo-40.png` / `logo-40@2x.png` | 43 × 40 / 86 × 80 | transparente | Header (v3: `.bar img`, 40 px de altura) |
+| `logo-54.png` / `logo-54@2x.png` | 57 × 54 / 114 × 108 | transparente | Footer (v3: `footer img`, 54 px de altura) |
+| `favicon-32.png` | 32 × 32 | preto | Favicon (logo a 94% da largura) |
+| `apple-touch-icon.png` | 180 × 180 | preto | Ícone do iOS (logo a 80%) |
+| `icon-192.png` / `icon-512.png` | 192 × 192 / 512 × 512 | preto | Manifest (logo a 80%) |
+| `og-image.png` | 1200 × 630 | preto | Open Graph; logo centralizado a 70% da altura, sem texto |
+
+- Fundo dos ícones e da og-image: **preto** (`#000000`, cor oficial), por decisão da responsável em 03/12/2026. A borda externa amarela contorna o logo com contraste de 11:1 sobre o preto, e nenhuma parte se perde: a medição no raster mestre mostrou que nenhum pixel preto do desenho encosta na área transparente, porque a borda amarela isola tudo. A versão com fundo branco existe só como amostra, sem tocar `assets/img/`: `BACKGROUND=white OUT_DIR="$TMPDIR/amostra" bash scripts/brand-assets.sh` (não versionar).
+- O `<head>` com favicons, manifest e Open Graph entra na VK-015.
+- O @2x é exatamente o dobro do 1x; a largura continua a menos de 1 px da proporção do PDF.
 
 ## 7. Tipografia (em revisão)
 - O lettering “VELOCIKART” do logo é desenhado em vetor e não corresponde a nenhuma fonte. Ele nunca é recriado com texto.
