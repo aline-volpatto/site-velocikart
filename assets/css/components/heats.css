@@ -1,6 +1,62 @@
 /*
  * Seção Baterias.
- * Dono: VK-010. Arquivo reservado; o componente entra na issue indicada.
+ * Dono: VK-010.
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
+ *
+ * Lista no padrão da v3 (proposta-temas.html, .heats/.heat): minutos em
+ * destaque, valor e capacidade, e a ação "Agendar →" (.action-link).
+ * Dados confirmados: 15 min, R$ 85,00 por piloto, até 8 pilotos (heats.js).
  */
+
+@layer components {
+  .heats-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  .heats-item {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .heats-minutes {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.875rem; /* 30px, como na v3 */
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .heats-minutes small {
+    margin-left: 3px;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .heats-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-body);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .heats-desc {
+    margin: 2px 0 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+  }
+}
