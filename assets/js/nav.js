@@ -48,7 +48,9 @@ export function initNav(root = document) {
 
   toggle.addEventListener('click', () => setOpen(!isOpen()));
 
-  nav.addEventListener('keydown', (event) => {
+  // No documento todo: com o menu aberto pelo mouse, o foco pode não estar no nav
+  // (no Safari, o clique não foca o botão).
+  root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isOpen()) {
       event.preventDefault();
       setOpen(false);

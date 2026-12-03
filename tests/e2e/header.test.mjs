@@ -237,6 +237,35 @@ test('menu mobile: o foco saindo do menu por Tab fecha o painel', async () => {
   assert.equal(await page.evaluate(`document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded')`), 'false');
 });
 
+// Painel aberto nos dois temas: fundo opaco e links nas cores dos tokens do tema.
+for (const theme of ['dark', 'light']) {
+  test(`menu mobile aberto no tema ${theme}: painel opaco e links legíveis`, async () => {
+    await open(360, 740);
+    await page.evaluate(`document.documentElement.dataset.theme = ${JSON.stringify(theme)}`);
+    await page.evaluate(`document.querySelector('.site-header__menu-toggle').click()`);
+    const s = await json(`(() => {
+      const menu = document.querySelector('.site-header__menu');
+      const probe = document.createElement('span');
+      document.body.append(probe);
+      const token = (name) => { probe.style.color = 'var(' + name + ')'; return getComputedStyle(probe).color; };
+      const out = {
+        bg: getComputedStyle(menu).backgroundColor,
+        links: [...menu.querySelectorAll('a')].filter((a) => a.getClientRects().length)
+          .map((a) => ({ color: getComputedStyle(a).color, current: a.hasAttribute('aria-current') })),
+        primary: token('--color-text-primary'),
+        secondary: token('--color-text-secondary'),
+      };
+      probe.remove();
+      return out;
+    })()`);
+    assert.doesNotMatch(s.bg, /rgba\(.*, 0\)|transparent/, `${theme}: painel transparente (${s.bg})`);
+    assert.equal(s.links.length, LABELS.length);
+    for (const link of s.links) {
+      assert.equal(link.color, link.current ? s.primary : s.secondary, `${theme}: cor do link`);
+    }
+  });
+}
+
 for (const width of WIDTHS) {
   test(`${width}px: sem rolagem horizontal, header numa só linha de grade`, async () => {
     await open(width);

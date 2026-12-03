@@ -86,6 +86,14 @@
     box-shadow: 0 2px 0 var(--color-accent-mark);
   }
 
+  /* Alto contraste remove box-shadow: o item ativo continua marcado pelo sublinhado. */
+  @media (forced-colors: active) {
+    .site-header__link[aria-current] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+    }
+  }
+
   /* ---------- Botão "Menu" (só abaixo de 1024px, com JS) ---------- */
   .site-header__menu-toggle {
     display: none;
