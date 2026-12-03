@@ -69,6 +69,7 @@
 
   /* Separador "·" da v3, só visual: o texto alternativo vazio o tira da leitura. */
   .site-footer__links > li + li::before {
+    content: "·"; /* navegadores sem texto alternativo em content */
     content: "·" / "";
     margin-inline-end: var(--space-xs);
     color: var(--color-footer-text-secondary);
