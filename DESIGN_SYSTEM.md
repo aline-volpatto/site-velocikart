@@ -76,7 +76,7 @@ Uso:
 - `--color-highlight-mark`: fundo amarelo atrás de texto preto no Light; transparente no Dark.
 - `--color-primary-action-hover-*` e `--color-primary-action-border`: estado hover do botão primário e o contorno preto que acompanha o amarelo no Light.
 - `--color-scrim`: véu atrás do modal.
-- `--flag-rgb` e `--flag-alpha`: quadrados da bandeira ondulando no hero; o canvas da VK-008 lê os dois com `getComputedStyle` e monta `rgba(r, g, b, a)`, como na v3.
+- `--flag-rgb` e `--flag-alpha`: quadrados da bandeira ondulando no hero. O canvas da VK-008 (`assets/js/flag.js`) lê os dois com `getComputedStyle` e monta a cor no formato `#rrggbbaa` (`toCanvasColor`), não `rgba(...)` (a v3 usava `rgba(...)`). O canal alfa do `#rrggbbaa` leva o esmaecimento em direção ao texto (paradas do gradiente); a opacidade de `--flag-alpha`, multiplicada pelas dobras de luz, entra por `globalAlpha`.
 - `--color-footer-*`: footer fixo preto com texto branco nos dois temas.
 - `--color-flagstrip-*`: faixa quadriculada do header, amarelo e preto nos dois temas.
 

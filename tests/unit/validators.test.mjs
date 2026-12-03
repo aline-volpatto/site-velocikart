@@ -18,6 +18,7 @@ import {
   validatePilots,
   validateQuote,
 } from '../../assets/js/validators.js';
+import { MAX_PILOTS_PER_HEAT } from '../../assets/js/business.js';
 
 const accepts = (result, value) => {
   assert.equal(result.ok, true, JSON.stringify(result));
@@ -34,6 +35,7 @@ test('limites: até 8 pilotos (confirmado) e os tamanhos batem com o HTML', () =
     nameMin: 2, nameMax: 80, companyMax: 80, phoneInputMax: 20, pilotsMin: 1, pilotsMax: 8, messageMax: 500,
   });
   assert.ok(Object.isFrozen(LIMITS));
+  assert.equal(LIMITS.pilotsMax, MAX_PILOTS_PER_HEAT, 'pilotsMax vem de business.js');
   assert.deepEqual([...OCCASIONS], ['Confraternização', 'Aniversário', 'Corporativo', 'Outro']);
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   const attr = (id, name) => new RegExp(`id="quote-${id}"[^>]*\\s${name}="(\\d+)"`).exec(html)?.[1];
