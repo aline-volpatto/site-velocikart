@@ -264,8 +264,29 @@
     <!-- @region VK-012 quote:end -->
 
     <!-- @region VK-013 reviews:start -->
-    <!-- Oculta até existir o link oficial de avaliação no Google (decisão da responsável). -->
-    <section id="avaliacoes" hidden></section>
+    <!-- Oculta até existir o link oficial de avaliação no Google (decisão da responsável).
+         Ativação (detalhes em docs/status/VK-013.md):
+         1. dar ao <a class="reviews-cta"> o atributo de destino com o link oficial
+            fornecido pela responsável, mais rel="noopener noreferrer";
+         2. remover o atributo hidden desta <section> (nunca sem o passo 1);
+         3. mostrar o item "Avaliações" no menu (região da VK-006).
+         Não usar URL deduzida nem dados de avaliação que não tenham sido confirmados. -->
+    <section id="avaliacoes" class="section reviews" aria-labelledby="avaliacoes-titulo" hidden>
+      <div class="reviews-top">
+        <div class="reviews-heading">
+          <h2 id="avaliacoes-titulo" class="section-title">Avaliações</h2>
+        </div>
+        <!-- Sem href até existir o link oficial: um <a> sem href não é link nem recebe foco. -->
+        <a class="btn btn--ghost reviews-cta">Avalie no Google</a>
+      </div>
+      <!-- Até 3 avaliações reais, copiadas do Google com autor e data, em itens assim:
+           <li class="reviews-item">
+             <blockquote class="reviews-quote"><p>TEXTO DA AVALIAÇÃO</p></blockquote>
+             <p class="reviews-author">AUTOR · DATA</p>
+           </li>
+           Sem itens, a lista fica oculta pelo CSS (.reviews-list sem li). -->
+      <ul class="reviews-list"></ul>
+    </section>
     <!-- @region VK-013 reviews:end -->
   </main>
 

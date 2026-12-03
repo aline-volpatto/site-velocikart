@@ -1,6 +1,85 @@
 /*
  * Seção Avaliações.
- * Dono: VK-013. Arquivo reservado; o componente entra na issue indicada.
+ * Dono: VK-013. A seção fica com hidden até existir o link oficial do Google
+ * (ativação em docs/status/VK-013.md).
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
+ * Layout da v3: topo flex (título à esquerda, botão à direita); lista com
+ * 1 coluna abaixo de 768px, 2 colunas de 768 a 1023px e 3 colunas a partir de 1024px.
  */
+
+@layer components {
+  .reviews-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 18px;
+    margin-block-end: var(--space-lg);
+  }
+
+  .reviews-heading {
+    min-width: 0;
+  }
+
+  .reviews-heading .section-title {
+    overflow-wrap: anywhere;
+  }
+
+  .reviews-cta {
+    margin-inline-start: auto;
+  }
+
+  .reviews-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Sem avaliações reais, a lista não aparece (nem para leitor de tela). */
+  .reviews-list:not(:has(> li)) {
+    display: none;
+  }
+
+  .reviews-item {
+    min-width: 0;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .reviews-quote {
+    margin: 0;
+  }
+
+  .reviews-quote p {
+    margin: var(--space-xs) 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .reviews-author {
+    margin: 0;
+    font-family: var(--font-sub);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  @media (min-width: 768px) {
+    .reviews-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .reviews-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
