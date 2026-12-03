@@ -60,10 +60,10 @@ for (const page of PAGES) {
 
   test(`${page}: favicon, apple-touch-icon e manifest apontam para os ativos da VK-003`, () => {
     // A 404 usa caminhos a partir da raiz (VK-017): compara sem a "/" inicial.
-    const region = page === '404.html' ? fromRoot(seoRegion(html)) : seoRegion(html);
-    assert.match(region,/<link rel="icon" href="assets\/img\/favicon-32\.png" sizes="32x32" type="image\/png">/);
-    assert.match(region, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png">/);
-    assert.match(region, /<link rel="manifest" href="site\.webmanifest">/);
+    const icons = page === '404.html' ? fromRoot(region) : region;
+    assert.match(icons, /<link rel="icon" href="assets\/img\/favicon-32\.png" sizes="32x32" type="image\/png">/);
+    assert.match(icons, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png">/);
+    assert.match(icons, /<link rel="manifest" href="site\.webmanifest">/);
     assert.equal(pngSize('assets/img/favicon-32.png'), '32x32');
     assert.equal(pngSize('assets/img/apple-touch-icon.png'), '180x180');
   });

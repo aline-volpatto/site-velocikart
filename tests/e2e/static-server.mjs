@@ -60,11 +60,12 @@ export async function isInsideRoot(root, file) {
 export function startServer({ root = '.', port = 0, headers = {} } = {}) {
   const server = createServer(async (req, res) => {
     const send = (status, body, type = 'text/plain; charset=utf-8') => {
+      // Os headers opcionais vêm primeiro: não sobrescrevem Content-Type nem nosniff.
       res.writeHead(status, {
+        ...headers,
         'Content-Type': type,
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
-        ...headers,
       });
       res.end(req.method === 'HEAD' ? undefined : body);
     };

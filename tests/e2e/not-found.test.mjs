@@ -5,7 +5,7 @@ import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './browser.mjs';
-import { loadSiteHeaders } from './netlify-headers.mjs';
+import { RECORD_VIOLATIONS, loadSiteHeaders } from './netlify-headers.mjs';
 import { startServer } from './static-server.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -18,6 +18,7 @@ before(async () => {
   server = await startServer({ root, headers: loadSiteHeaders(root) });
   browser = await launchBrowser();
   page = await browser.newPage();
+  await page.addInitScript(RECORD_VIOLATIONS);
 });
 
 afterEach(async () => {
@@ -96,6 +97,9 @@ for (const path of NESTED) {
 
     await page.evaluate(`document.querySelector('[data-theme-value="light"]').click()`);
     await waitUntil('getComputedStyle(document.body).backgroundColor === "rgb(255, 255, 255)"', 'tema claro');
+
+    // Servida em endereço aninhado, com os headers da Netlify: nenhuma violação de CSP.
+    assert.deepEqual(await json('window.__violations'), []);
   });
 }
 

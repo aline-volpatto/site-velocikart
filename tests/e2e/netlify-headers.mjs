@@ -40,6 +40,14 @@ export function parseNetlifyHeaders(text) {
   return blocks;
 }
 
+// Script para page.addInitScript: registra em window.__violations, antes de
+// qualquer script da página, cada violação de CSP como "diretiva recurso".
+export const RECORD_VIOLATIONS = `
+  window.__violations = [];
+  document.addEventListener('securitypolicyviolation', (e) => {
+    window.__violations.push(e.effectiveDirective + ' ' + (e.blockedURI || 'inline'));
+  }, true);`;
+
 // Headers do bloco /* do _headers na raiz do site.
 export function loadSiteHeaders(root) {
   const blocks = parseNetlifyHeaders(readFileSync(join(root, '_headers'), 'utf8'));

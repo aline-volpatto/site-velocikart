@@ -102,7 +102,7 @@ Commits = commits do PR mergeado (máximo 5). Andamento detalhado de cada issue 
 - **Ano do copyright fixo:** “© 2026” está escrito no HTML; precisa de atualização manual na virada do ano.
 - **Data do aviso de privacidade:** entra na publicação (pendente até a VK-018).
 - **Seção Avaliações:** a ativação depende do link oficial de avaliação no Google (responsável).
-- ~~Headers HTTP na Netlify~~ → implementado na VK-017 (PR pendente de merge): `_headers` com CSP por header (inclui `frame-ancestors 'none'`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e HSTS, testado no Chrome sem violações. `docs/TECHNICAL_SPEC.md` §13.6. A VK-018 confere os headers na URL publicada.
+- ~~Headers HTTP na Netlify~~ → implementado na VK-017 (PR pendente de merge): `_headers` com CSP por header (inclui `frame-ancestors 'none'`), `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy` e HSTS, e Trusted Types, testado no Chrome sem violações. `docs/TECHNICAL_SPEC.md` §13.6. A VK-018 confere os headers na URL publicada.
 - ~~Teste estático da regra do §13.1~~ → implementado na VK-017 (PR pendente de merge): `tests/unit/hardening.test.mjs`, com mutação conferida.
 - ~~404 quebrada em endereços aninhados (`/a/b/c`)~~ → resolvido na VK-017 (PR pendente de merge): caminhos a partir da raiz na `404.html`, com e2e em `/a/b/c`.
 - **Token antigo do GitHub (responsável):** revogar o token antigo (`gho_…`), substituído pelo token fine-grained deste repositório. O Tech Lead já explicou como; a decisão é da responsável.

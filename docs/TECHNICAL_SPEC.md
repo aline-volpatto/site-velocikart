@@ -202,7 +202,7 @@ Regras:
 - **Permitido (VK-015):** blocos de dados `<script type="application/ld+json">` na região `head:seo`, só com dados confirmados de `assets/js/business.js` (conferidos em `tests/unit/seo.test.mjs`). O navegador não executa esse tipo: ele não é script executável e a CSP `script-src` não se aplica a ele. Qualquer outro `type` inline continua proibido.
 - Com isso, a CSP da VK-017 fica `script-src 'self'`, sem `'unsafe-inline'` nem hash (ver 13.6).
 - A CSP entregue por `<meta http-equiv>` não aplica `frame-ancestors` (nem `report-uri` e `sandbox`). Por isso a VK-017 entrega a CSP por header HTTP, no `_headers` da Netlify (13.6), e a região `head:csp` das páginas fica vazia.
-- Teste: `tests/unit/hardening.test.mjs` percorre as três páginas e falha com `<script>` sem `src` cujo `type` não seja `application/ld+json`, com qualquer atributo `on*=` e com `javascript:` (comentários HTML ignorados).
+- Teste: `tests/unit/hardening.test.mjs` percorre as três páginas e falha com `<script>` sem `src` cujo `type` não seja `application/ld+json` (ou sem fechamento), com qualquer atributo `on*=`, com `javascript:` (também com entidades HTML, como `&#106;` e `&colon;`, em `href`, `src`, `action` e `formaction`), com `<style>` ou atributo `style=`, `srcdoc`, `<meta http-equiv="refresh">` e com `<iframe>`, `<object>` ou `<embed>` (comentários HTML ignorados).
 
 ### 13.2 Header (VK-005 e VK-006)
 
@@ -237,16 +237,18 @@ Regras:
 CSP final (uma linha):
 
 ```
-default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'
 ```
 
 - Tudo fechado por padrão; cada diretiva libera só o próprio domínio, e só o que o site usa: módulos e `theme-init.js` (`script-src`), os `<link>` de `assets/css` (`style-src`), logos e ícones PNG (`img-src`, sem `data:`), as fontes locais (`font-src`) e o `site.webmanifest` (`manifest-src`). `connect-src` fica fechado pelo `default-src`: o site não faz `fetch`.
 - `style-src 'self'` sem `'unsafe-inline'`: nenhuma página tem `<style>` nem atributo `style=`. Mudar estilo por CSSOM no JS (`element.style.prop = …`, como em `theme-init.js`) não é afetado pela CSP. Não usar `setAttribute('style', …)` nem `<style>` injetado: são bloqueados.
 - `form-action 'none'`: o formulário de orçamento nunca é enviado; o JS monta o link do WhatsApp e cancela o envio.
+- `base-uri 'none'`, `object-src 'none'` e `worker-src 'none'`: o site não usa `<base>`, plugins nem workers.
+- **Trusted Types** (`require-trusted-types-for 'script'; trusted-types 'none'`): as APIs que transformam texto em HTML ou script (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, texto em `<script>`) lançam exceção, e nenhuma política pode ser criada. O JS do site só usa `textContent`, `createElement` e atributos; código novo deve seguir assim. Conferido no e2e em todos os fluxos (menu, tema, bandeira, formulário com erros e modal), sem violação.
 - Links para WhatsApp, Instagram, Maps, GitHub e portfólio são navegação e não passam pela CSP.
-- Outros headers: `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy` desligando `accelerometer`, `camera`, `geolocation`, `gyroscope`, `magnetometer`, `microphone`, `payment`, `usb` e `browsing-topics` (sem `interest-cohort`: o FLoC foi descontinuado e substituído pelo Topics, `browsing-topics`); `Strict-Transport-Security: max-age=31536000`, sem `includeSubDomains` e sem `preload` enquanto o domínio não for definido.
+- Outros headers: `X-Content-Type-Options: nosniff`; `Referrer-Policy: no-referrer`; `Cross-Origin-Opener-Policy: same-origin` (CORP fica de fora: o site não serve recursos para terceiros); `Permissions-Policy` desligando `accelerometer`, `camera`, `geolocation`, `gyroscope`, `magnetometer`, `microphone`, `payment`, `usb` e `browsing-topics` (sem `interest-cohort`: o FLoC foi descontinuado e substituído pelo Topics, `browsing-topics`); `Strict-Transport-Security: max-age=31536000`, sem `includeSubDomains` e sem `preload` enquanto o domínio não for definido.
 - **Cache:** nenhum `Cache-Control` no `_headers`. HTML, CSS e JS não têm versão no nome; o padrão da Netlify (revalidar a cada visita) evita misturar módulos de versões diferentes. As fontes também ficam no padrão: cache longo só faria sentido com nome versionado, e o ganho é pequeno para quatro arquivos.
-- Testes: `tests/unit/headers.test.mjs` (sintaxe e valores) e `tests/e2e/csp.test.mjs` (o servidor de teste aplica o bloco `/*`; as três páginas abrem sem violação de CSP e sem erro no console; controles provam que script inline e `style=` injetados são bloqueados). Uma regra nova de CSP exige atualizar os dois.
+- Testes: `tests/unit/headers.test.mjs` (sintaxe e valores) e `tests/e2e/csp.test.mjs` (o servidor de teste aplica o bloco `/*`; as três páginas abrem sem violação de CSP e sem erro no console; inclui um fluxo em 360×740 com menu, tema por clique e teclado, reduced-motion e formulário com erros e modal; controles provam que script inline, `style=` e `innerHTML` injetados são bloqueados). `tests/e2e/not-found.test.mjs` também exige zero violações em `/a/b/c`. Uma regra nova de CSP exige atualizar os dois.
 
 **404 em endereços aninhados.**
 - A Netlify devolve o `404.html` da raiz, com status 404, para qualquer caminho inexistente (`/a/b/c`). Por isso, na `404.html`, todo caminho local começa na raiz: `/assets/…`, `/site.webmanifest`, `/index.html#secao`, `/privacidade.html`. A âncora do skip link (`#conteudo`) continua relativa.

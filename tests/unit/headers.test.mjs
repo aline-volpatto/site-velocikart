@@ -30,9 +30,10 @@ test('_headers: sintaxe válida da Netlify, um único bloco /*', () => {
   }
 });
 
-test('_headers: exatamente os cinco headers de segurança, sem Cache-Control', () => {
+test('_headers: exatamente os seis headers de segurança, sem Cache-Control', () => {
   assert.deepEqual(Object.keys(loadSiteHeaders(root)).sort(), [
     'Content-Security-Policy',
+    'Cross-Origin-Opener-Policy',
     'Permissions-Policy',
     'Referrer-Policy',
     'Strict-Transport-Security',
@@ -40,7 +41,7 @@ test('_headers: exatamente os cinco headers de segurança, sem Cache-Control', (
   ]);
 });
 
-test('CSP: tudo fechado por padrão, só o próprio domínio, sem inline nem eval', () => {
+test('CSP: tudo fechado por padrão, só o próprio domínio, sem inline nem eval, com Trusted Types', () => {
   const csp = parseCsp(loadSiteHeaders(root)['Content-Security-Policy']);
   assert.deepEqual(csp, {
     'default-src': ["'none'"],
@@ -51,17 +52,21 @@ test('CSP: tudo fechado por padrão, só o próprio domínio, sem inline nem eva
     'manifest-src': ["'self'"],
     'form-action': ["'none'"],
     'frame-ancestors': ["'none'"],
-    'base-uri': ["'self'"],
+    'base-uri': ["'none'"],
     'object-src': ["'none'"],
+    'worker-src': ["'none'"],
+    'require-trusted-types-for': ["'script'"],
+    'trusted-types': ["'none'"],
   });
   const all = Object.values(csp).flat().join(' ');
   assert.doesNotMatch(all, /unsafe-|https?:|\*|data:|blob:|nonce-|sha\d+-/);
 });
 
-test('nosniff, Referrer-Policy e Permissions-Policy', () => {
+test('nosniff, Referrer-Policy, COOP e Permissions-Policy', () => {
   const h = loadSiteHeaders(root);
   assert.equal(h['X-Content-Type-Options'], 'nosniff');
-  assert.equal(h['Referrer-Policy'], 'strict-origin-when-cross-origin');
+  assert.equal(h['Referrer-Policy'], 'no-referrer');
+  assert.equal(h['Cross-Origin-Opener-Policy'], 'same-origin');
   const features = h['Permissions-Policy'].split(',').map((f) => f.trim());
   for (const feature of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'browsing-topics']) {
     assert.ok(features.includes(`${feature}=()`), `${feature} desligado`);

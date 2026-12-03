@@ -6,7 +6,7 @@ import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './browser.mjs';
-import { loadSiteHeaders } from './netlify-headers.mjs';
+import { RECORD_VIOLATIONS, loadSiteHeaders } from './netlify-headers.mjs';
 import { startServer } from './static-server.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -16,13 +16,6 @@ let plainServer;
 let browser;
 let page;
 let problems = [];
-
-// Registrado antes de qualquer script da página, em todo documento novo.
-const RECORD_VIOLATIONS = `
-  window.__violations = [];
-  document.addEventListener('securitypolicyviolation', (e) => {
-    window.__violations.push(e.effectiveDirective + ' ' + (e.blockedURI || 'inline'));
-  }, true);`;
 
 before(async () => {
   server = await startServer({ root, headers: loadSiteHeaders(root) });
@@ -155,22 +148,81 @@ test('/: com a CSP, a bandeira desenha e o formulário monta o link do WhatsApp'
   assert.deepEqual(problems, []);
 });
 
+// ---------- Celular: os fluxos interativos também sem violação ----------
+// Enter precisa do `text` para ativar o botão, como numa tecla de verdade.
+async function press(key, code, keyCode, text) {
+  await page.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: keyCode, text });
+  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode });
+}
+
+test('360×740: menu, tema (clique e teclado), reduced-motion e formulário com erros sem violação', async () => {
+  await page.setViewport(360, 740);
+  await page.emulateMedia({ 'prefers-color-scheme': 'dark' });
+  await openSettled(`${server.url}/`);
+
+  // Menu mobile: abre e fecha.
+  const expanded = () => page.evaluate(`document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded')`);
+  await page.evaluate(`document.querySelector('.site-header__menu-toggle').click()`);
+  assert.equal(await expanded(), 'true');
+  await page.evaluate(`document.querySelector('.site-header__menu-toggle').click()`);
+  assert.equal(await expanded(), 'false');
+
+  // Tema pelo seletor (na posição do celular, depois do nav.js): clique e teclado.
+  await page.evaluate(`document.querySelector('[data-theme-value="light"]').click()`);
+  await waitUntil('document.documentElement.dataset.theme === "light"', 'tema claro por clique');
+  await page.evaluate(`document.querySelector('[data-theme-value="dark"]').focus()`);
+  await press('Enter', 'Enter', 13, '\r');
+  await waitUntil('document.documentElement.dataset.theme === "dark"', 'tema escuro por teclado');
+
+  // Reduced-motion com a bandeira na página.
+  await page.emulateMedia({ 'prefers-color-scheme': 'dark', 'prefers-reduced-motion': 'reduce' });
+  await new Promise((resolve) => setTimeout(resolve, 150));
+
+  // Formulário: vazio → resumo de erros; corrigido → modal; Esc fecha.
+  await page.evaluate(`document.querySelector('.quote-submit').click()`);
+  assert.ok(await page.evaluate('document.querySelectorAll(".quote-summary li").length') > 0, 'resumo de erros');
+  await page.evaluate(`(() => {
+    const form = document.querySelector('.quote-form');
+    for (const [name, value] of Object.entries({ nome: 'Ana', whatsapp: '(47) 99722-4651', pilotos: '6', ocasiao: 'Corporativo' })) {
+      const field = form.elements.namedItem(name);
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    document.querySelector('.quote-submit').click();
+  })()`);
+  assert.equal(await page.evaluate('document.querySelector(".quote .modal").open'), true);
+  await press('Escape', 'Escape', 27);
+  await waitUntil('!document.querySelector(".quote .modal").open', 'modal fechado com Esc');
+
+  assert.deepEqual(await violations(), []);
+  assert.deepEqual(problems, []);
+});
+
 // ---------- Controles: a CSP bloqueia de verdade ----------
+// Com Trusted Types, pôr texto num <script> pode lançar exceção antes da
+// checagem de script-src; os dois bloqueios contam.
 const INJECT = `(() => {
+  let threw = false;
   const script = document.createElement('script');
-  script.textContent = 'window.__inlineRan = true';
+  try {
+    script.textContent = 'window.__inlineRan = true';
+  } catch {
+    threw = true;
+  }
   document.body.append(script);
   const box = document.createElement('div');
   box.setAttribute('style', 'display: none');
   document.body.append(box);
-  return new Promise((r) => setTimeout(() => r({ ran: window.__inlineRan === true, hidden: getComputedStyle(box).display === 'none' }), 100));
+  return new Promise((r) => setTimeout(() => r({ ran: window.__inlineRan === true, hidden: getComputedStyle(box).display === 'none', threw }), 100));
 })()`;
 
 test('controle: com a CSP, script inline injetado é bloqueado (e style= também)', async () => {
   await openSettled(`${server.url}/`);
-  assert.deepEqual(await json(INJECT), { ran: false, hidden: false });
+  const result = await json(INJECT);
+  assert.deepEqual({ ran: result.ran, hidden: result.hidden }, { ran: false, hidden: false });
   const seen = await violations();
-  assert.ok(seen.includes('script-src-elem inline'), seen.join(' | '));
+  assert.ok(seen.some((v) => v === 'script-src-elem inline' || v.startsWith('require-trusted-types-for')), seen.join(' | '));
   assert.ok(seen.includes('style-src-attr inline'), seen.join(' | '));
   // O coletor do console enxerga o bloqueio: prova que "zero erros" nos testes
   // acima não é um coletor surdo.
@@ -180,6 +232,25 @@ test('controle: com a CSP, script inline injetado é bloqueado (e style= também
 
 test('controle: sem os headers, o mesmo script inline roda (o bloqueio vem do _headers)', async () => {
   await openSettled(`${plainServer.url}/`);
-  assert.deepEqual(await json(INJECT), { ran: true, hidden: true });
+  assert.deepEqual(await json(INJECT), { ran: true, hidden: true, threw: false });
   assert.deepEqual(await violations(), []);
+});
+
+const INNER_HTML = `(() => {
+  const box = document.createElement('div');
+  try {
+    box.innerHTML = '<b>x</b>';
+    return { threw: false, children: box.childElementCount };
+  } catch (error) {
+    return { threw: error instanceof TypeError, children: box.childElementCount };
+  }
+})()`;
+
+test('controle: Trusted Types bloqueiam innerHTML com texto comum; sem os headers, funciona', async () => {
+  await openSettled(`${server.url}/`);
+  assert.deepEqual(await json(INNER_HTML), { threw: true, children: 0 });
+  const seen = await violations();
+  assert.ok(seen.some((v) => v.startsWith('require-trusted-types-for')), seen.join(' | '));
+  await openSettled(`${plainServer.url}/`);
+  assert.deepEqual(await json(INNER_HTML), { threw: false, children: 1 });
 });
