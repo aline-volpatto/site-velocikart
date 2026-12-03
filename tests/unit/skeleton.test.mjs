@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fromRoot } from './root-paths.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -56,7 +57,9 @@ function localReferences(html) {
 const pathOf = (url) => url.split(/[?#]/)[0];
 
 for (const [page, expected] of Object.entries(PAGES)) {
-  const html = read(page);
+  // A 404 usa caminhos a partir da raiz (VK-017); aqui ela é comparada sem a "/"
+  // inicial. tests/unit/hardening.test.mjs garante que nenhum caminho dela é relativo.
+  const html = page === '404.html' ? fromRoot(read(page)) : read(page);
 
   test(`${page}: regiões únicas, pareadas e na ordem`, () => {
     const markers = readMarkers(html);
@@ -96,7 +99,8 @@ for (const [page, expected] of Object.entries(PAGES)) {
   });
 
   test(`${page}: todo href/src local aponta para um arquivo existente`, () => {
-    const missing = localReferences(html).filter((url) => !existsSync(join(root, dirname(page), pathOf(url))));
+    // Texto original: "/assets/x" é resolvido a partir da raiz (join ignora a "/" extra).
+    const missing = localReferences(read(page)).filter((url) => !existsSync(join(root, dirname(page), pathOf(url))));
     assert.deepEqual(missing, []);
   });
 

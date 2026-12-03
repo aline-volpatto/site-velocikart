@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { STORAGE_KEY, THEMES, resolveTheme } from '../../assets/js/theme.js';
+import { fromRoot } from './root-paths.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
@@ -78,7 +79,8 @@ const region = (html, name) =>
 
 test('as três páginas carregam theme-init.js síncrono na região head:theme, antes dos CSS', () => {
   for (const page of ['index.html', 'privacidade.html', '404.html']) {
-    const html = read(page);
+    // A 404 usa caminhos a partir da raiz (VK-017): compara sem a "/" inicial.
+    const html = page === '404.html' ? fromRoot(read(page)) : read(page);
     assert.equal(region(html, 'VK-005 head:theme')?.trim(), '<script src="assets/js/theme-init.js"></script>', page);
     assert.ok(html.indexOf('theme-init.js') < html.indexOf('rel="stylesheet"'), page);
   }

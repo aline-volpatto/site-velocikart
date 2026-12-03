@@ -12,6 +12,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const KEY = 'velocikart-theme';
 const SECONDARY = ['/privacidade.html', '/404.html'];
 const ALL = ['/', ...SECONDARY];
+// A 404 usa caminhos a partir da raiz (VK-017), para funcionar em /a/b/c.
+const homeOf = (path) => (path === '/404.html' ? '/index.html' : 'index.html');
 const WIDTHS = [360, 768, 1024, 1440];
 const LABELS = ['Início', 'Pista', 'Baterias', 'Lanchonete', 'Empresas'];
 let server;
@@ -107,13 +109,13 @@ for (const path of SECONDARY) {
     })()`);
     assert.deepEqual(s, {
       brand: true,
-      brandHref: 'index.html',
+      brandHref: homeOf(path),
       theme: true,
       strip: true,
       footer: true,
       credit: true,
       labels: LABELS,
-      hrefs: ['index.html#inicio', 'index.html#pista', 'index.html#baterias', 'index.html#lanchonete', 'index.html#empresas'],
+      hrefs: ['inicio', 'pista', 'baterias', 'lanchonete', 'empresas'].map((id) => `${homeOf(path)}#${id}`),
       current: 0,
       h1: 1,
     });
@@ -212,8 +214,8 @@ test('/: o aviso do formulário tem link para privacidade.html, na mesma aba', a
 });
 
 // ---------- Ordem de Tab = ordem visual do header ----------
-const brandOf = (path) => (path === '/' ? 'site-header__brand|#inicio' : 'site-header__brand|index.html');
-const prefixOf = (path) => (path === '/' ? '' : 'index.html');
+const brandOf = (path) => (path === '/' ? 'site-header__brand|#inicio' : `site-header__brand|${homeOf(path)}`);
+const prefixOf = (path) => (path === '/' ? '' : homeOf(path));
 const cases = (widths) => ALL.flatMap((path) => widths.map((width) => [path, width]));
 
 for (const [path, width] of cases([360, 768, 1023])) {
