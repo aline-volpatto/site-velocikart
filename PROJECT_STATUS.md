@@ -14,7 +14,7 @@
 - [x] Stack: HTML, CSS e JS puros, sem build e sem dependências. React considerado e rejeitado pela responsável (02/12/2026); não repropor framework.
 - [x] Bateria (03/12/2026): **15 min, R$ 85,00 por piloto, até 8 pilotos por bateria**. O limite de 8 tem fonte única em `assets/js/business.js` (`MAX_PILOTS_PER_HEAT`, VK-020), usada pela seção Baterias e pelo campo Pilotos do orçamento (1 a 8).
 - [x] Crédito de desenvolvimento no footer (03/12/2026): “Desenvolvido por Aline Volpatto”, com ícones para o GitHub e o portfólio (VK-007), e o copyright **“© 2026 Aline Volpatto”** (VK-019).
-- [x] Texto do aviso de privacidade aprovado pela responsável; a página `privacidade.html` é implementada na VK-014 (onda 2).
+- [x] Texto do aviso de privacidade aprovado pela responsável em 03/12/2026, na conversa de trabalho: ela respondeu aos 4 pontos em aberto do rascunho (data na publicação; sem regra de retenção; hospedagem Netlify; responsável só “Velocikart”). A página `privacidade.html` é implementada na VK-014 (onda 2).
 - [x] Hospedagem inicial: **Netlify** (03/12/2026). Substitui o GitHub Pages citado no planejamento; afeta VK-014, VK-017 e VK-018.
 
 ## Histórico
@@ -44,7 +44,7 @@ Commits = commits do PR mergeado (máximo 5). Andamento detalhado de cada issue 
 
 | Sequência interna | Issue GitHub | Título | Onda | Estado | PR | Commits |
 |---|---|---|---|---|---|---|
-| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | — | ✅ na `main` (02/12) | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 |
+| VK-001 | [#1](https://github.com/aline-volpatto/site-velocikart/issues/1) | Fundação do repositório | — | ✅ na `main` (02/12) | [#2](https://github.com/aline-volpatto/site-velocikart/pull/2) | 5/5 próprios (11 no GitHub: inclui os 5 da VK-002, que entraram via #4, e o merge; PR empilhado, anterior à regra das ondas) |
 | VK-002 | [#3](https://github.com/aline-volpatto/site-velocikart/issues/3) | Infraestrutura de testes (zero dependências) | — | ✅ na `main` (via #4 → #2) | [#4](https://github.com/aline-volpatto/site-velocikart/pull/4) | 5/5 |
 | VK-003 | [#5](https://github.com/aline-volpatto/site-velocikart/issues/5) | Logo e ativos da marca para web | 0 | ✅ na `main` (03/12) | [#7](https://github.com/aline-volpatto/site-velocikart/pull/7) | 5/5 |
 | VK-004 | [#6](https://github.com/aline-volpatto/site-velocikart/issues/6) | Tokens, tipografia e esqueleto do site | 0 | ✅ na `main` (03/12) | [#18](https://github.com/aline-volpatto/site-velocikart/pull/18) | 5/5 |
@@ -96,11 +96,12 @@ Commits = commits do PR mergeado (máximo 5). Andamento detalhado de cada issue 
 
 ## Riscos e pendências
 - **Domínio não definido** (responsável): bloqueia `canonical` e `sitemap.xml`, além de `og:url`, `og:image`, as URLs do JSON-LD e a linha `Sitemap:` do `robots.txt` (`docs/ATIVACAO_SEO.md`).
-- **Cache para os visitantes na publicação:** depois de cada atualização o navegador pode mostrar CSS e JS antigos. Definir os headers de cache da Netlify (ou versão no nome dos arquivos) na VK-017/VK-018. O preview local já usa `no-store` (VK-019).
+- **Cache para os visitantes na publicação:** o padrão da Netlify (revalidação a cada visita) já evita conteúdo velho. O risco é configurar `max-age` longo em HTML/CSS/JS sem versão no nome dos arquivos: os módulos ES (`validators.js` e `heats.js` importam `business.js`) poderiam ficar misturados entre versões. Decidir na VK-017/VK-018. O preview local usa `no-store` (VK-019).
 - **Ano do copyright fixo:** “© 2026” está escrito no HTML; precisa de atualização manual na virada do ano.
 - **Data do aviso de privacidade:** entra na publicação (pendente até a VK-018).
 - **Seção Avaliações:** a ativação depende do link oficial de avaliação no Google (responsável).
-- **Clickjacking:** `frame-ancestors` só funciona por cabeçalho HTTP; definir nos headers da Netlify (VK-017/018, `docs/TECHNICAL_SPEC.md` §13.1).
+- **Headers HTTP na Netlify (VK-017):** ainda não existe `_headers` nem `netlify.toml`. Definir a CSP por header (só assim vale `frame-ancestors`, contra clickjacking; `docs/TECHNICAL_SPEC.md` §13.1), `X-Content-Type-Options: nosniff`, `Referrer-Policy` (ex.: `strict-origin-when-cross-origin`), `Permissions-Policy` e HSTS.
+- **Teste estático da regra do §13.1 (VK-017):** nenhum teste percorre as três páginas barrando `<script>` inline que não seja `application/ld+json`, atributos `on*` e `javascript:`.
 - **Baixo:** `brand/velocikart-logo-oficial.pdf` (repositório público) tem o nome do autor da arte nos metadados; a responsável decide se fica (Security B3).
 - **Baixo:** o preview serve a raiz inteira, incluindo `.git/`, só em loopback; a VK-018 deve publicar só os arquivos do site.
 - ~~Alto: agentes QA e Security e o sandbox ausentes (A1)~~ → resolvido na VK-001.

@@ -32,6 +32,8 @@ test('heats.js só exporta os dados confirmados (15 min, R$ 85,00 por piloto, 8 
 
 // VK-020: o limite de pilotos por bateria tem uma fonte única, business.js.
 // heats.js e validators.js importam de lá; nenhum dos dois escreve o 8.
+// codeOf ignora só comentários de bloco e de linha inteira: um comentário no fim de
+// uma linha com o número 8 faz o teste falhar (erro para o lado seguro).
 const codeOf = (file) => readFileSync(`${root}assets/js/${file}`, 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/^\s*\/\/.*$/gm, '');
