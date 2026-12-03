@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './browser.mjs';
 import { startServer } from './static-server.mjs';
+import { ADDRESS } from '../../assets/js/business.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
@@ -113,17 +114,22 @@ test('a página não tem nota, contagem, estrelas, textos de avaliação nem agg
   assert.equal(await page.evaluate('document.querySelectorAll("#avaliacoes li, #avaliacoes blockquote").length'), 0);
 });
 
-// A busca pública do Maps ("Como chegar", footer da VK-007) é permitida; o que este
-// teste barra é link de avaliação ou perfil do Google antes da ativação.
-const MAPS_SEARCH = /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&(?:amp;)?query=/;
+// A única exceção é a busca pública do Maps do footer ("Como chegar", VK-007), com a
+// URL exata montada de business.js; o que este teste barra é link de avaliação ou perfil
+// do Google antes da ativação (query_place_id, writereview, /place/, g.page...).
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query='
+  + encodeURIComponent(`${ADDRESS.street}, ${ADDRESS.district}, ${ADDRESS.city} - ${ADDRESS.state}`);
+const isMapsSearch = (url) => url.replaceAll('&amp;', '&') === MAPS_URL;
 
 test('nenhum href aponta para domínio do Google (exceto a busca pública do Maps)', async () => {
   await page.goto(`${server.url}/`);
-  const hrefs = await json('[...document.querySelectorAll("[href]")].map((el) => el.href)');
+  const links = await json('[...document.querySelectorAll("[href]")].map((el) => ({ href: el.href, footer: !!el.closest(".site-footer") }))');
   const google = /(^|\.)(google\.[a-z.]+|goo\.gl|g\.page|g\.co)$/i;
-  assert.deepEqual(hrefs.filter((href) => google.test(new URL(href).hostname) && !MAPS_SEARCH.test(href)), []);
+  // A exceção vale só para a URL exata, e só dentro do footer.
+  assert.deepEqual(links.filter(({ href, footer }) => google.test(new URL(href).hostname) && !(footer && isMapsSearch(href))), []);
   const inSource = [...source.matchAll(/https?:\/\/[^\s"'<>]*(?:google\.|goo\.gl|g\.page)[^\s"'<>]*/gi)].map((m) => m[0]);
-  assert.deepEqual(inSource.filter((url) => !MAPS_SEARCH.test(url)), []);
+  assert.deepEqual(inSource.filter((url) => !isMapsSearch(url)), []);
+  assert.doesNotMatch(source, /query_place_id|writereview|\/maps\/place\//i);
   assert.equal(await page.evaluate('document.querySelector("#avaliacoes .reviews-cta").hasAttribute("href")'), false);
 });
 
@@ -168,8 +174,9 @@ test('com itens, a lista tem 1 coluna em 360px, 2 em 768px e 3 em 1024px, sem es
     await page.evaluate(showSection);
     await page.evaluate(addTestItems);
     assert.equal(await page.evaluate(columns), expected, `${width}px`);
-    const scroll = await page.evaluate('document.documentElement.scrollWidth');
-    assert.ok(scroll <= width, `${width}px: página com ${scroll}px`);
+    // Compara com a área útil: a partir de 768px a barra de rolagem ocupa parte da largura.
+    const { scroll, client } = await json('({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth })');
+    assert.ok(scroll <= client, `${width}px: página com ${scroll}px em ${client}px`);
   }
 });
 
