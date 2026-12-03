@@ -71,10 +71,25 @@ test('"Como chegar": busca pública do Google Maps com o endereço de business.j
   assert.ok(maps[0].inner.startsWith('Como chegar'));
 });
 
-test('só os links confirmados: WhatsApp, Instagram, Como chegar e o aviso de privacidade', () => {
+// Crédito de desenvolvimento, com os links fornecidos pela responsável (03/12/2026).
+const CREDIT_URLS = ['https://github.com/aline-volpatto', 'https://portfolio-aline-volpatto.netlify.app/'];
+
+test('crédito: "Desenvolvido por Aline Volpatto" com ícones do GitHub e do portfólio', () => {
+  assert.ok(text.includes('Desenvolvido por Aline Volpatto'), text);
+  for (const url of CREDIT_URLS) {
+    const link = anchors.find((a) => a.href === url);
+    assert.ok(link, url);
+    assert.match(link.attrs, /class="site-footer__icon-link"/);
+    // Só ícone: o SVG é decorativo e o nome acessível vem do texto oculto.
+    assert.match(link.inner, /<svg\b[^>]*aria-hidden="true"[^>]*focusable="false"/);
+    assert.match(link.inner, /<span class="visually-hidden">(GitHub|Portfólio) de Aline Volpatto \(abre em nova aba\)<\/span>/);
+  }
+});
+
+test('só os links confirmados: WhatsApp, Instagram, Como chegar, aviso de privacidade e crédito', () => {
   assert.deepEqual(
     anchors.map((a) => a.href).sort(),
-    [buildWhatsAppLink(), INSTAGRAM_URL, MAPS_URL, 'privacidade.html'].sort(),
+    [buildWhatsAppLink(), INSTAGRAM_URL, MAPS_URL, 'privacidade.html', ...CREDIT_URLS].sort(),
   );
   // Nada de e-mail, telefone fixo, mapa embutido ou CNPJ (não confirmados).
   assert.doesNotMatch(region, /mailto:|tel:|<iframe|cnpj/i);
@@ -83,7 +98,7 @@ test('só os links confirmados: WhatsApp, Instagram, Como chegar e o aviso de pr
 
 test('links externos abrem em nova aba com rel="noopener noreferrer" e avisam o leitor de tela', () => {
   const external = anchors.filter((a) => /^https?:/.test(a.href));
-  assert.equal(external.length, 3);
+  assert.equal(external.length, 5);
   for (const a of external) {
     assert.match(a.attrs, /\starget="_blank"/, a.href);
     assert.match(a.attrs, /\srel="noopener noreferrer"/, a.href);

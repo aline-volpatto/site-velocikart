@@ -173,10 +173,51 @@ test('links externos: nova aba, noopener noreferrer e aviso para leitor de tela'
   const external = await json(`[...document.querySelectorAll('.site-footer a[href^="http"]')].map((a) => ({
     target: a.target, rel: a.rel, notice: a.querySelector('.visually-hidden:last-child')?.textContent,
   }))`);
-  assert.equal(external.length, 3);
+  assert.equal(external.length, 5);
   for (const a of external) {
     assert.equal(a.target, '_blank');
     assert.equal(a.rel, 'noopener noreferrer');
     assert.match(a.notice, /abre em nova aba\)$/);
   }
+});
+
+for (const width of WIDTHS) {
+  test(`${width}px: crédito com ícones visíveis, amarelos e com alvo ≥ 24px`, async () => {
+    await page.setViewport(width, 800);
+    await page.goto(`${server.url}/`);
+    await showFooter();
+    const c = await json(`(() => {
+      const credit = document.querySelector('.site-footer__credit');
+      return {
+        text: credit.querySelector('.site-footer__credit-text').textContent,
+        right: credit.getBoundingClientRect().right,
+        clientWidth: document.documentElement.clientWidth,
+        icons: [...credit.querySelectorAll('.site-footer__icon-link')].map((a) => {
+          const r = a.getBoundingClientRect();
+          const svg = a.querySelector('svg').getBoundingClientRect();
+          return { w: r.width, h: r.height, left: r.left, right: r.right, svg: svg.width, color: getComputedStyle(a).color, name: a.textContent };
+        }),
+      };
+    })()`);
+    assert.equal(c.text, 'Desenvolvido por Aline Volpatto');
+    assert.ok(c.right <= c.clientWidth + 0.5, `crédito estoura: ${c.right}`);
+    assert.equal(c.icons.length, 2);
+    for (const icon of c.icons) {
+      assert.ok(icon.w >= 24 && icon.h >= 24, `${icon.name}: alvo ${icon.w}×${icon.h}`);
+      assert.ok(icon.left >= 0 && icon.right <= c.clientWidth + 0.5, `${icon.name}: fora da tela`);
+      assert.equal(icon.svg, 20, `${icon.name}: ícone sem tamanho`);
+      assert.equal(icon.color, YELLOW, `${icon.name}: cor`);
+    }
+  });
+}
+
+test('crédito: foco amarelo visível nos ícones, também no Light', async () => {
+  await page.goto(`${server.url}/`);
+  await page.evaluate('document.documentElement.dataset.theme = "light"');
+  const outlines = await json(`[...document.querySelectorAll('.site-footer__icon-link')].map((a) => {
+    a.focus();
+    const s = getComputedStyle(a);
+    return { focused: a.matches(':focus-visible'), style: s.outlineStyle, color: s.outlineColor };
+  })`);
+  for (const o of outlines) assert.deepEqual(o, { focused: true, style: 'solid', color: YELLOW });
 });
