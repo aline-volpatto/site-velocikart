@@ -1,0 +1,107 @@
+// Header (VK-006): menu mobile, seção ativa (aria-current) e item "Avaliações".
+// Sem JS, todos os links ficam visíveis e o botão "Menu" continua oculto.
+// Não usa innerHTML nem dados do usuário: só atributos e classes.
+
+const DESKTOP = '(min-width: 1024px)';
+
+// Índice da seção ativa. `rects` são as caixas ({ top, bottom }, de
+// getBoundingClientRect) na ordem do documento e `line` é a linha de leitura.
+// Vale a seção que contém a linha; se nenhuma contém, a última que já passou
+// dela; antes da primeira seção, a primeira; no fim da página, a última.
+export function pickActiveIndex(rects, line, atBottom = false) {
+  if (rects.length === 0) return -1;
+  if (atBottom) return rects.length - 1;
+  const containing = rects.findIndex(({ top, bottom }) => top <= line && line < bottom);
+  if (containing !== -1) return containing;
+  let active = 0;
+  rects.forEach(({ top }, i) => {
+    if (top <= line) active = i;
+  });
+  return active;
+}
+
+export function initNav(root = document) {
+  const nav = root.querySelector('.site-header__nav');
+  const toggle = nav?.querySelector('.site-header__menu-toggle');
+  const menu = nav && root.getElementById(toggle?.getAttribute('aria-controls') ?? '');
+  if (!nav || !toggle || !menu) return;
+
+  const view = root.defaultView;
+  const header = nav.closest('.site-header');
+
+  // "Avaliações" segue o estado da seção: oculta enquanto #avaliacoes estiver oculta.
+  for (const link of menu.querySelectorAll('a[href^="#"]')) {
+    const target = root.getElementById(link.hash.slice(1));
+    const item = link.closest('li');
+    if (item) item.hidden = !target || target.hidden;
+  }
+
+  // ---------- Menu mobile ----------
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  const setOpen = (open) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('site-header__nav--open', open);
+  };
+
+  nav.classList.add('site-header__nav--enhanced');
+  toggle.hidden = false;
+
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+  nav.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) {
+      event.preventDefault();
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  // Fecha ao escolher um destino ou quando o foco sai do menu (Tab para fora).
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  nav.addEventListener('focusout', (event) => {
+    if (isOpen() && event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
+  });
+  root.addEventListener('click', (event) => {
+    if (isOpen() && !nav.contains(event.target)) setOpen(false);
+  });
+
+  // No desktop o menu sempre aparece; ao cruzar o breakpoint, volta ao estado fechado.
+  view.matchMedia(DESKTOP).addEventListener('change', () => setOpen(false));
+
+  // ---------- Seção ativa ----------
+  const links = [...menu.querySelectorAll('a[href^="#"]')];
+  const markActive = () => {
+    const visible = links
+      .map((link) => ({ link, section: root.getElementById(link.hash.slice(1)) }))
+      .filter(({ link, section }) => section && !section.hidden && !link.closest('li')?.hidden);
+    // Linha de leitura: um quarto da tela abaixo do header (ou do topo, quando o
+    // header já saiu da tela; ele não é fixo).
+    const headerBottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+    const line = headerBottom + view.innerHeight * 0.25;
+    const scroller = root.scrollingElement ?? root.documentElement;
+    const atBottom = view.scrollY > 0 && Math.ceil(view.scrollY + view.innerHeight) >= scroller.scrollHeight;
+    // No topo da página, vale sempre a primeira seção (Início).
+    const index = view.scrollY <= 0
+      ? 0
+      : pickActiveIndex(visible.map(({ section }) => section.getBoundingClientRect()), line, atBottom);
+    for (const link of links) link.removeAttribute('aria-current');
+    visible[index]?.link.setAttribute('aria-current', 'true');
+  };
+
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = view.requestAnimationFrame(() => {
+      frame = 0;
+      markActive();
+    });
+  };
+  view.addEventListener('scroll', schedule, { passive: true });
+  view.addEventListener('resize', schedule);
+  view.addEventListener('hashchange', schedule);
+  markActive();
+}
+
+if (typeof document !== 'undefined') initNav(document);
