@@ -64,7 +64,7 @@ test('#pista existe, é rotulada pelo h2 e o h2 vem logo depois do h1', async ()
 test('#pista não traz medidas, potência, número de karts, "praia" nem "tradição"', async () => {
   await page.goto(`${server.url}/`);
   const text = await page.evaluate('document.getElementById("pista").textContent');
-  assert.doesNotMatch(text, /\d+\s*(m|metros|HP|karts?)\b/i);
+  assert.doesNotMatch(text, /\d/, "a seção não pode ter números até a proprietária confirmar os dados");
   assert.doesNotMatch(text, /praia/i);
   assert.doesNotMatch(text, /tradição/i);
 });
@@ -136,13 +136,20 @@ for (const theme of ['dark', 'light']) {
     }
   });
 
-  test(`#pista legível no tema ${theme} (fallback prefers-color-scheme)`, async () => {
-    await page.emulateMedia({ 'prefers-color-scheme': theme });
-    await page.goto(`${server.url}/`);
-    assert.equal(await page.evaluate('document.documentElement.hasAttribute("data-theme")'), false);
-    for (const item of await json(CONTRASTS)) {
-      assert.deepEqual(item.bg, expectedBg, item.sel);
-      assert.ok(item.ratio >= 4.5, `${item.sel}: ${item.ratio.toFixed(2)}:1`);
+  // O fallback (sem data-theme) só existe com JS desligado: com a VK-005 o
+  // theme-init.js sempre aplica data-theme.
+  test(`#pista legível no tema ${theme} (fallback prefers-color-scheme, JS desligado)`, async () => {
+    await page.send('Emulation.setScriptExecutionDisabled', { value: true });
+    try {
+      await page.emulateMedia({ 'prefers-color-scheme': theme });
+      await page.goto(`${server.url}/`);
+      assert.equal(await page.evaluate('document.documentElement.hasAttribute("data-theme")'), false);
+      for (const item of await json(CONTRASTS)) {
+        assert.deepEqual(item.bg, expectedBg, item.sel);
+        assert.ok(item.ratio >= 4.5, `${item.sel}: ${item.ratio.toFixed(2)}:1`);
+      }
+    } finally {
+      await page.send('Emulation.setScriptExecutionDisabled', { value: false });
     }
   });
 }
