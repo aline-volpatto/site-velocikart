@@ -1,6 +1,51 @@
 /*
- * Seção Lanchonete.
- * Dono: VK-011. Arquivo reservado; o componente entra na issue indicada.
- * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
- * e tudo dentro de @layer components.
+ * Seção Lanchonete ("Pit stop").
+ * Dono: VK-011. Regras: seletores só com prefixo de classe do componente, só tokens
+ * (nenhum HEX) e tudo dentro de @layer components.
+ *
+ * Ícone circular da v3:
+ *   - Dark: contorno e ícone amarelos, sem fundo;
+ *   - Light: fundo amarelo, contorno e ícone pretos (DESIGN_SYSTEM.md §4: amarelo
+ *     sobre branco só como preenchimento, junto de um contorno preto).
+ * Os tokens já existentes cobrem os dois temas:
+ *   --color-accent-mark    → contorno (amarelo no Dark, preto no Light);
+ *   --color-text-accent    → ícone (amarelo no Dark, preto no Light);
+ *   --color-highlight-mark → fundo (transparente no Dark, amarelo no Light).
  */
+
+@layer components {
+  .snack {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .snack__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--color-accent-mark);
+    border-radius: 50%;
+    background-color: var(--color-highlight-mark);
+    color: var(--color-text-accent);
+    transition: background-color var(--duration-theme), color var(--duration-theme), border-color var(--duration-theme);
+  }
+
+  .snack__body {
+    min-width: 0;
+  }
+
+  .snack__title {
+    margin-block-end: var(--space-2xs);
+  }
+
+  .snack__text {
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+}
