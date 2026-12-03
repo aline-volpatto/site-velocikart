@@ -74,8 +74,8 @@ test('"Como chegar": busca pública do Google Maps com o endereço de business.j
 // Crédito de desenvolvimento, com os links fornecidos pela responsável (03/12/2026).
 const CREDIT_URLS = ['https://github.com/aline-volpatto', 'https://portfolio-aline-volpatto.netlify.app/'];
 
-test('crédito: "Desenvolvido por Aline Volpatto" com ícones do GitHub e do portfólio', () => {
-  assert.ok(text.includes('Desenvolvido por Aline Volpatto'), text);
+test('crédito: copyright e "Desenvolvido por Aline Volpatto" com ícones do GitHub e do portfólio', () => {
+  assert.ok(text.includes('© 2026 Aline Volpatto · Desenvolvido por Aline Volpatto'), text);
   for (const url of CREDIT_URLS) {
     const link = anchors.find((a) => a.href === url);
     assert.ok(link, url);
