@@ -60,7 +60,7 @@ function assertFooterColors(c, label) {
   assert.equal(c.bg, BLACK, `${label}: fundo`);
   assert.equal(c.name, WHITE, `${label}: nome`);
   assert.equal(c.line, GREY, `${label}: texto secundário`);
-  assert.equal(c.links.length, 3, `${label}: links`);
+  assert.equal(c.links.length, 4, `${label}: links`);
   for (const color of c.links) assert.equal(color, YELLOW, `${label}: link`);
 }
 
@@ -173,8 +173,10 @@ test('links externos: nova aba, noopener noreferrer e aviso para leitor de tela'
   const external = await json(`[...document.querySelectorAll('.site-footer a[href^="http"]')].map((a) => ({
     target: a.target, rel: a.rel, notice: a.querySelector('.visually-hidden:last-child')?.textContent,
   }))`);
-  assert.equal(external.length, 2);
+  assert.equal(external.length, 3);
   for (const a of external) {
-    assert.deepEqual(a, { target: '_blank', rel: 'noopener noreferrer', notice: ' (abre em nova aba)' });
+    assert.equal(a.target, '_blank');
+    assert.equal(a.rel, 'noopener noreferrer');
+    assert.match(a.notice, /abre em nova aba\)$/);
   }
 });

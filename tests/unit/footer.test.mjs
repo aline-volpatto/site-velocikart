@@ -26,7 +26,7 @@ const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const anchors = [...region.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
   attrs: m[1],
   inner: m[2],
-  href: m[1].match(/\shref="([^"]*)"/)?.[1],
+  href: m[1].match(/\shref="([^"]*)"/)?.[1]?.replaceAll("&amp;", "&"), // valor do atributo, com &amp; decodificado
 }));
 
 const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM.handle}/`;
@@ -38,7 +38,7 @@ test('a região do footer existe e fica dentro do <footer class="site-footer">',
 });
 
 test('localidade e horário são os de business.js', () => {
-  assert.ok(text.includes(`${ADDRESS.district} · ${ADDRESS.city}/${ADDRESS.state}`), text);
+  assert.ok(text.includes(`${ADDRESS.street} · ${ADDRESS.district} · ${ADDRESS.city}/${ADDRESS.state}`), text);
   assert.ok(text.includes(`${capitalize(OPENING_HOURS.openDays)}, das ${OPENING_HOURS.opens} às ${OPENING_HOURS.closes}`), text);
   assert.ok(text.includes(`${capitalize(OPENING_HOURS.closedDays)}: fechado`), text);
 });
@@ -60,23 +60,34 @@ test('Instagram: perfil de business.js', () => {
   assert.ok(ig[0].inner.includes(`@${INSTAGRAM.handle}`));
 });
 
-test('só os links confirmados: WhatsApp, Instagram e o aviso de privacidade', () => {
+// "Como chegar" (issue #10): busca pública do Google Maps montada só com o endereço de business.js.
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query='
+  + encodeURIComponent(`${ADDRESS.street}, ${ADDRESS.district}, ${ADDRESS.city} - ${ADDRESS.state}`);
+
+test('"Como chegar": busca pública do Google Maps com o endereço de business.js', () => {
+  const maps = anchors.filter((a) => a.href?.includes('google.com/maps'));
+  assert.equal(maps.length, 1);
+  assert.equal(maps[0].href, MAPS_URL);
+  assert.ok(maps[0].inner.startsWith('Como chegar'));
+});
+
+test('só os links confirmados: WhatsApp, Instagram, Como chegar e o aviso de privacidade', () => {
   assert.deepEqual(
     anchors.map((a) => a.href).sort(),
-    [buildWhatsAppLink(), INSTAGRAM_URL, 'privacidade.html'].sort(),
+    [buildWhatsAppLink(), INSTAGRAM_URL, MAPS_URL, 'privacidade.html'].sort(),
   );
-  // Nada de e-mail, telefone fixo, mapa ou CNPJ (não confirmados).
-  assert.doesNotMatch(region, /mailto:|tel:|maps|cnpj/i);
+  // Nada de e-mail, telefone fixo, mapa embutido ou CNPJ (não confirmados).
+  assert.doesNotMatch(region, /mailto:|tel:|<iframe|cnpj/i);
   assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.\w/);
 });
 
 test('links externos abrem em nova aba com rel="noopener noreferrer" e avisam o leitor de tela', () => {
   const external = anchors.filter((a) => /^https?:/.test(a.href));
-  assert.equal(external.length, 2);
+  assert.equal(external.length, 3);
   for (const a of external) {
     assert.match(a.attrs, /\starget="_blank"/, a.href);
     assert.match(a.attrs, /\srel="noopener noreferrer"/, a.href);
-    assert.match(a.inner, /<span class="visually-hidden"> \(abre em nova aba\)<\/span>/, a.href);
+    assert.match(a.inner, /<span class="visually-hidden">[^<]*abre em nova aba\)<\/span>/, a.href);
   }
   const local = anchors.filter((a) => !/^https?:/.test(a.href));
   for (const a of local) assert.doesNotMatch(a.attrs, /target=/, a.href);
