@@ -37,11 +37,18 @@
     min-width: 0;
   }
 
+  /* h2 da seção com o estilo do <strong> da v3: Goldman 700, 15px, caixa alta. */
   .snack__title {
-    margin-block-end: var(--space-2xs);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-body);
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
   }
 
   .snack__text {
+    margin: 2px 0 0;
     color: var(--color-text-secondary);
     font-family: var(--font-sub);
     font-size: var(--font-size-body);

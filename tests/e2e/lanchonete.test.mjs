@@ -1,5 +1,5 @@
 // Seção Lanchonete (VK-011): conteúdo, ausência de preço e horário, ícone decorativo,
-// hierarquia de títulos, 360px sem estouro e cores do ícone nos dois temas.
+// hierarquia de títulos, sem estouro em 360, 768, 1024 e 1440px, título no estilo da v3 e cores do ícone nos dois temas.
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -54,8 +54,6 @@ test('#lanchonete: seção com eyebrow, h2 "Lanchonete" e texto de pastéis e be
   assert.equal(info.labelledBy, info.h2Id);
   assert.equal(info.eyebrow, 'Pit stop');
   assert.match(info.text, /Pastéis e bebidas entre uma bateria e outra\./);
-  assert.match(info.text.toLowerCase(), /pastéis/);
-  assert.match(info.text.toLowerCase(), /bebidas/);
 });
 
 test('#lanchonete: sem preço (R$) e sem horário', async () => {
@@ -90,8 +88,8 @@ test('#lanchonete: h2 vem depois do h1, sem pular nível', async () => {
   assert.equal(info.afterH1, true);
 });
 
-test('#lanchonete: sem estouro horizontal em 360px', async () => {
-  await page.setViewport(360, 800);
+for (const width of [360, 768, 1024, 1440]) test(`#lanchonete: sem estouro horizontal em ${width}px`, async () => {
+  await page.setViewport(width, 800);
   await page.goto(`${server.url}/`);
   await page.evaluate('document.fonts.ready.then(() => true)');
   const info = await json(`(() => {
@@ -108,7 +106,7 @@ test('#lanchonete: sem estouro horizontal em 360px', async () => {
       outside,
     };
   })()`);
-  assert.equal(info.clientWidth, 360);
+  assert.equal(info.clientWidth, width);
   assert.ok(info.scrollWidth <= info.clientWidth, `página com ${info.scrollWidth}px`);
   assert.ok(info.sectionScroll <= info.sectionClient, `seção com ${info.sectionScroll}px`);
   assert.deepEqual(info.outside, []);
@@ -135,12 +133,22 @@ for (const mode of ['data-theme', 'prefers-color-scheme']) {
     if (mode === 'data-theme') {
       await page.evaluate(`document.documentElement.dataset.theme = "${theme}"`);
     } else {
-      await page.evaluate('document.documentElement.removeAttribute("data-theme")');
       await page.emulateMedia({ 'prefers-color-scheme': theme });
     }
   };
+  // O fallback (sem data-theme) só existe com JS desligado: com a VK-005 o
+  // theme-init.js sempre aplica data-theme. Por isso o modo do sistema roda sem JS.
+  const run = (fn) => async () => {
+    const noJs = mode === 'prefers-color-scheme';
+    if (noJs) await page.send('Emulation.setScriptExecutionDisabled', { value: true });
+    try {
+      await fn();
+    } finally {
+      if (noJs) await page.send('Emulation.setScriptExecutionDisabled', { value: false });
+    }
+  };
 
-  test(`ícone da lanchonete no Dark (${mode}): contorno e ícone amarelos, sem fundo`, async () => {
+  test(`ícone da lanchonete no Dark (${mode}): contorno e ícone amarelos, sem fundo`, run(async () => {
     await page.goto(`${server.url}/`);
     await page.evaluate('document.documentElement.style.setProperty("--duration-theme", "0s")');
     await setTheme('dark');
@@ -152,9 +160,9 @@ for (const mode of ['data-theme', 'prefers-color-scheme']) {
     assert.equal(c.background, TRANSPARENT);
     assert.equal(c.radius, '50%');
     assert.equal(c.width, 52);
-  });
+  }));
 
-  test(`ícone da lanchonete no Light (${mode}): fundo amarelo, contorno e ícone na cor do texto`, async () => {
+  test(`ícone da lanchonete no Light (${mode}): fundo amarelo, contorno e ícone na cor do texto`, run(async () => {
     await page.goto(`${server.url}/`);
     await page.evaluate('document.documentElement.style.setProperty("--duration-theme", "0s")');
     await setTheme('light');
@@ -165,5 +173,18 @@ for (const mode of ['data-theme', 'prefers-color-scheme']) {
     assert.equal(c.border, textPrimary);
     assert.equal(c.icon, textPrimary);
     assert.equal(c.stroke, textPrimary);
-  });
+  }));
 }
+
+test('#lanchonete: título no estilo da v3 (Goldman 700, 15px, caixa alta)', async () => {
+  await page.setViewport(1440, 900);
+  await page.goto(`${server.url}/`);
+  const info = await json(`(() => {
+    const cs = getComputedStyle(document.getElementById('lanchonete-titulo'));
+    return { size: cs.fontSize, weight: cs.fontWeight, transform: cs.textTransform, family: cs.fontFamily };
+  })()`);
+  assert.equal(info.size, '15px');
+  assert.equal(info.weight, '700');
+  assert.equal(info.transform, 'uppercase');
+  assert.match(info.family, /Goldman/);
+});
