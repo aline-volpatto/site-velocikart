@@ -123,7 +123,11 @@ test('nenhum JS de assets/js usa sink de HTML (innerHTML, outerHTML, insertAdjac
   const files = readdirSync(dir).filter((name) => name.endsWith('.js'));
   assert.ok(files.includes('form.js') && files.includes('quote.js') && files.includes('validators.js'));
   const SINKS = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write(?:ln)?|createContextualFragment|DOMParser|srcdoc)\b|\beval\s*\(|new\s+Function\s*\(/;
-  const offenders = files.filter((name) => SINKS.test(readFileSync(join(dir, name), 'utf8')));
+  // Comentários não contam: "não usa innerHTML" é documentação, não código.
+  const code = (name) => readFileSync(join(dir, name), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+  const offenders = files.filter((name) => SINKS.test(code(name)));
   assert.deepEqual(offenders, []);
 });
 

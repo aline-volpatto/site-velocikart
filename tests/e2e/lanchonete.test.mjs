@@ -106,7 +106,8 @@ for (const width of [360, 768, 1024, 1440]) test(`#lanchonete: sem estouro horiz
       outside,
     };
   })()`);
-  assert.equal(info.clientWidth, width);
+  // A página completa tem rolagem vertical: a barra pode ocupar parte da largura.
+  assert.ok(info.clientWidth <= width && info.clientWidth >= width - 20, `área útil ${info.clientWidth}px`);
   assert.ok(info.scrollWidth <= info.clientWidth, `página com ${info.scrollWidth}px`);
   assert.ok(info.sectionScroll <= info.sectionClient, `seção com ${info.sectionScroll}px`);
   assert.deepEqual(info.outside, []);

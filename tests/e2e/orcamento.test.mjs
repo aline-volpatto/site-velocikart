@@ -256,6 +256,14 @@ test('<script> e HTML digitados viram texto: nenhum nó novo, nenhum código exe
   const payload = '<script>window.__pwned=1</script><img src=x onerror="window.__pwned=2"><b>x</b>';
   const count = 'document.getElementsByTagName("*").length';
   const before = await evaluate(count);
+  // A página tem outros scripts e imagens (tema, menu, bandeira, logos): compara
+  // antes e depois do envio, em vez de esperar só o form.js e nenhuma imagem.
+  const snapshot = `JSON.stringify({
+    scripts: [...document.scripts].map((s) => s.getAttribute('src')),
+    imgs: [...document.images].map((img) => img.getAttribute('src')),
+  })`;
+  const initial = JSON.parse(await evaluate(snapshot));
+  assert.ok(initial.scripts.includes('assets/js/form.js'));
 
   // Primeiro inválido (o resumo de erros é montado), depois válido (modal).
   await fill({ nome: payload, empresa: payload, whatsapp: payload, pilotos: '5', mensagem: payload });
@@ -271,14 +279,14 @@ test('<script> e HTML digitados viram texto: nenhum nó novo, nenhum código exe
 
   const after = JSON.parse(await evaluate(`JSON.stringify({
     scripts: [...document.scripts].map((s) => s.getAttribute('src')),
-    imgs: document.images.length,
+    imgs: [...document.images].map((img) => img.getAttribute('src')),
     bold: document.querySelectorAll('.quote b, .modal b').length,
     onerror: document.querySelectorAll('[onerror]').length,
     pwned: window.__pwned ?? null,
     summaryNodes: document.querySelector('.quote-summary').getElementsByTagName('*').length,
   })`));
-  assert.deepEqual(after.scripts, ['assets/js/form.js']);
-  assert.equal(after.imgs, 0);
+  assert.deepEqual(after.scripts, initial.scripts);
+  assert.deepEqual(after.imgs, initial.imgs);
   assert.equal(after.bold, 0);
   assert.equal(after.onerror, 0);
   assert.equal(after.pwned, null);

@@ -113,12 +113,17 @@ test('a página não tem nota, contagem, estrelas, textos de avaliação nem agg
   assert.equal(await page.evaluate('document.querySelectorAll("#avaliacoes li, #avaliacoes blockquote").length'), 0);
 });
 
-test('nenhum href aponta para domínio do Google', async () => {
+// A busca pública do Maps ("Como chegar", footer da VK-007) é permitida; o que este
+// teste barra é link de avaliação ou perfil do Google antes da ativação.
+const MAPS_SEARCH = /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&(?:amp;)?query=/;
+
+test('nenhum href aponta para domínio do Google (exceto a busca pública do Maps)', async () => {
   await page.goto(`${server.url}/`);
   const hrefs = await json('[...document.querySelectorAll("[href]")].map((el) => el.href)');
   const google = /(^|\.)(google\.[a-z.]+|goo\.gl|g\.page|g\.co)$/i;
-  assert.deepEqual(hrefs.filter((href) => google.test(new URL(href).hostname)), []);
-  assert.doesNotMatch(source, /https?:\/\/[^\s"'<>]*(google\.|goo\.gl|g\.page)/i);
+  assert.deepEqual(hrefs.filter((href) => google.test(new URL(href).hostname) && !MAPS_SEARCH.test(href)), []);
+  const inSource = [...source.matchAll(/https?:\/\/[^\s"'<>]*(?:google\.|goo\.gl|g\.page)[^\s"'<>]*/gi)].map((m) => m[0]);
+  assert.deepEqual(inSource.filter((url) => !MAPS_SEARCH.test(url)), []);
   assert.equal(await page.evaluate('document.querySelector("#avaliacoes .reviews-cta").hasAttribute("href")'), false);
 });
 

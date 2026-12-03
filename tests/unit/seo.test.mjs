@@ -67,7 +67,10 @@ for (const page of PAGES) {
 
   test(`${page}: nenhuma URL com domínio inventado (canonical, og:url, og:image, twitter:*)`, () => {
     assert.doesNotMatch(html, /rel="canonical"|property="og:(?:url|image)|name="twitter:/);
-    const urls = [...html.matchAll(/https?:\/\/[^\s"'<>]+/g)].map((m) => m[0]);
+    // Só o <head>: é onde canonical, og:* e twitter:* vivem. Os links do corpo
+    // (WhatsApp, Maps, Instagram, crédito) são conferidos pelos testes de cada seção.
+    const head = html.slice(0, html.indexOf('</head>'));
+    const urls = [...head.matchAll(/https?:\/\/[^\s"'<>]+/g)].map((m) => m[0]);
     assert.deepEqual(urls.filter((url) => !ALLOWED_URL.test(url)), []);
   });
 

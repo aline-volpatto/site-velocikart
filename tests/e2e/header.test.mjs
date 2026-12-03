@@ -233,7 +233,9 @@ test('menu mobile: o foco saindo do menu por Tab fecha o painel', async () => {
   })()`);
   await press('Enter');
   for (let i = 0; i < LABELS.length + 1; i += 1) await press('Tab');
-  assert.equal(await focused(), 'probe|#pista');
+  // O próximo elemento depende do que vem depois do nav (hoje, o seletor de tema da
+  // VK-005); o que importa é o foco ter saído do nav e o painel ter fechado.
+  assert.equal(await page.evaluate(`document.querySelector('.site-header__nav').contains(document.activeElement)`), false);
   assert.equal(await page.evaluate(`document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded')`), 'false');
 });
 
