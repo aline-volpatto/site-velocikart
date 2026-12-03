@@ -1,4 +1,5 @@
-// Teste de exemplo do harness: abre a página inicial no Chrome e lê o DOM.
+// Invariantes das páginas no Chrome: idioma, h1, noindex, tema do sistema,
+// recursos locais respondendo e nenhuma requisição externa.
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
@@ -7,6 +8,7 @@ import { launchBrowser } from './browser.mjs';
 import { startServer } from './static-server.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const PAGES = ['/', '/privacidade.html', '/404.html'];
 let server;
 let browser;
 let page;
@@ -25,27 +27,6 @@ after(async () => {
   await server?.close();
 });
 
-test('a página inicial abre em pt-BR, com título e h1', async () => {
-  await page.goto(`${server.url}/`);
-  assert.equal(await page.evaluate('document.documentElement.lang'), 'pt-BR');
-  assert.match(await page.evaluate('document.title'), /Velocikart/);
-  assert.equal(await page.evaluate('document.querySelector("h1")?.textContent.trim()'), 'Velocikart');
-});
-
-test('a indexação continua desligada (noindex)', async () => {
-  await page.goto(`${server.url}/`);
-  const robots = await page.evaluate('document.querySelector(\'meta[name="robots"]\')?.content');
-  assert.match(robots ?? '', /noindex/);
-});
-
-test('a emulação de prefers-color-scheme funciona (base da VK-005)', async () => {
-  await page.emulateMedia({ 'prefers-color-scheme': 'dark' });
-  await page.goto(`${server.url}/`);
-  assert.equal(await page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches'), true);
-  await page.emulateMedia({ 'prefers-color-scheme': 'light' });
-  assert.equal(await page.evaluate('matchMedia("(prefers-color-scheme: light)").matches'), true);
-});
-
 // Envia o caminho exatamente como escrito. O fetch normalizaria "/../x" para "/x"
 // antes de enviar, e o teste não chegaria a exercitar a travessia de diretório.
 function rawStatus(path) {
@@ -57,6 +38,56 @@ function rawStatus(path) {
     }).on('error', reject).end();
   });
 }
+
+for (const path of PAGES) {
+  test(`${path}: pt-BR, um único h1 e noindex`, async () => {
+    await page.goto(`${server.url}${path}`);
+    assert.equal(await page.evaluate('document.documentElement.lang'), 'pt-BR');
+    assert.equal(await page.evaluate('document.querySelectorAll("h1").length'), 1);
+    const robots = await page.evaluate('document.querySelector(\'meta[name="robots"]\')?.content');
+    assert.match(robots ?? '', /noindex/);
+  });
+
+  test(`${path}: todo CSS/JS referenciado responde 200`, async () => {
+    await page.goto(`${server.url}${path}`);
+    const urls = await page.evaluate(`[
+      ...[...document.querySelectorAll('link[rel="stylesheet"], link[rel="preload"]')].map((l) => l.href),
+      ...[...document.querySelectorAll('script[src]')].map((s) => s.src),
+    ]`);
+    assert.ok(urls.length > 0);
+    for (const url of urls) {
+      assert.ok(url.startsWith(server.url), `referência externa: ${url}`);
+      assert.equal(await rawStatus(new URL(url).pathname), 200, url);
+    }
+  });
+
+  test(`${path}: nenhuma requisição externa`, async () => {
+    await page.goto(`${server.url}${path}`);
+    await page.evaluate('document.fonts.ready.then(() => true)');
+    const requested = await page.evaluate('performance.getEntriesByType("resource").map((e) => e.name)');
+    assert.deepEqual(requested.filter((url) => !url.startsWith(`${server.url}/`)), []);
+  });
+}
+
+test('sem data-theme, as cores seguem prefers-color-scheme', async () => {
+  const background = 'getComputedStyle(document.body).backgroundColor';
+  await page.emulateMedia({ 'prefers-color-scheme': 'dark' });
+  await page.goto(`${server.url}/`);
+  assert.equal(await page.evaluate('document.documentElement.hasAttribute("data-theme")'), false);
+  assert.equal(await page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches'), true);
+  assert.equal(await page.evaluate(background), 'rgb(0, 0, 0)');
+  assert.equal(await page.evaluate('getComputedStyle(document.documentElement).colorScheme'), 'dark');
+  await page.emulateMedia({ 'prefers-color-scheme': 'light' });
+  assert.equal(await page.evaluate(background), 'rgb(255, 255, 255)');
+  assert.equal(await page.evaluate('getComputedStyle(document.documentElement).colorScheme'), 'light');
+});
+
+test('data-theme no <html> tem prioridade sobre o sistema', async () => {
+  await page.emulateMedia({ 'prefers-color-scheme': 'dark' });
+  await page.goto(`${server.url}/`);
+  await page.evaluate('document.documentElement.dataset.theme = "light"');
+  assert.equal(await page.evaluate('getComputedStyle(document.body).backgroundColor'), 'rgb(255, 255, 255)');
+});
 
 test('o servidor de teste não expõe arquivos ocultos nem sai da raiz', async () => {
   for (const path of ['/.git/HEAD', '/.claude/settings.json', '/%2egit/HEAD', '/../package.json', '/%2e%2e/package.json', '/assets/../../package.json']) {

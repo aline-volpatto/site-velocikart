@@ -1,0 +1,144 @@
+/*
+ * Primitivos comuns da proposta v3 (dono: VK-004).
+ * Só seletores de classe e só tokens semânticos.
+ */
+
+@layer components {
+  /* ---------- Botões ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-block-size: var(--target-min);
+    padding: 13px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-theme), color var(--duration-theme), border-color var(--duration-theme);
+  }
+
+  .btn--primary {
+    background-color: var(--color-primary-action);
+    color: var(--color-on-primary-action);
+    border-color: var(--color-primary-action-border);
+  }
+
+  .btn--primary:hover {
+    background-color: var(--color-primary-action-hover-bg);
+    color: var(--color-primary-action-hover-fg);
+  }
+
+  .btn--ghost {
+    background-color: transparent;
+    color: var(--color-text-primary);
+    border-color: var(--color-border-strong);
+  }
+
+  .btn--ghost:hover {
+    border-color: var(--color-text-primary);
+  }
+
+  /* Depois do hover, para o estado desabilitado não reagir ao ponteiro. */
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background-color: var(--color-surface);
+    color: var(--color-border-strong);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+  }
+
+  /* ---------- Títulos de seção ---------- */
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--space-xs);
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    flex: none;
+    width: 22px;
+    height: 2px;
+    background-color: var(--color-accent-mark);
+  }
+
+  .section-title {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .lead {
+    max-width: 46ch;
+    margin: 0 0 22px;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-lead);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* ---------- Faixa quadriculada (parada, 6px) ---------- */
+  .flagstrip {
+    height: 6px;
+    background-color: var(--color-brand-yellow);
+    background-image: conic-gradient(
+      var(--color-brand-black) 25%,
+      transparent 0 50%,
+      var(--color-brand-black) 0 75%,
+      transparent 0
+    );
+    background-size: 6px 6px;
+  }
+
+  /* ---------- Link de ação ("Agendar →") ---------- */
+  .action-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    color: var(--color-text-accent);
+    font-family: var(--font-display);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 var(--color-highlight-mark);
+  }
+
+  /* ---------- Carregando ---------- */
+  .spinner {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-accent-mark);
+    border-radius: 50%;
+    animation: spinner-rotate 1s linear infinite;
+  }
+
+  @keyframes spinner-rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

@@ -168,3 +168,28 @@ Manter lista atualizada:
 - Domínio e pesquisa de marca.
 - Necessidade de backend/CMS.
 - Hospedagem e estratégia de deploy.
+
+## 13. Estrutura de arquivos (a partir da VK-004)
+
+Site estático, sem build e sem dependências. HTML, CSS e JS (ES modules) nativos.
+
+```
+index.html · privacidade.html · 404.html
+assets/
+├── css/
+│   ├── variables.css      # 1ª linha: @layer reset, tokens, base, layout, components;  único arquivo com HEX/rgb()
+│   ├── base.css        # reset, @font-face locais, tipografia, foco, reduced-motion, .visually-hidden
+│   ├── layout.css      # contêiner, .section, grade do header, áreas de main e footer (768/1024/1440)
+│   └── components/     # primitives.css (VK-004) + um arquivo por componente, com o dono no comentário
+├── fonts/              # goldman-700, rajdhani-500/600/700 (woff2, OFL)
+└── js/
+    ├── business.js     # dados de negócio confirmados (só constantes)
+    └── whatsapp.js     # buildWhatsAppLink(text)
+```
+
+Regras:
+- Todo CSS entra por `<link>` no `<head>`, sem `@import`; `variables.css` vem primeiro.
+- Temas: `[data-theme="dark"|"light"]` no `<html>`; sem o atributo, vale o fallback `@media (prefers-color-scheme)` em `:root:not([data-theme])`.
+- `components/*.css`: só seletores que começam por classe, só tokens, dentro de `@layer components`.
+- Páginas divididas em regiões `<!-- @region VK-0XX nome:start -->` / `:end`, uma por issue, separadas por linha em branco, para PRs paralelos sem conflito. Ordem no `<head>`: `head:core`, `head:csp`, `head:theme`, `head:styles`, `head:seo`. IDs das seções do `index.html`: `#inicio`, `#pista`, `#baterias`, `#lanchonete`, `#empresas`, `#avaliacoes`.
+- Testes de contrato: `tests/unit/variables.test.mjs` (valores do DESIGN_SYSTEM.md §3, nenhuma cor fora de `variables.css`, seletores dos componentes) e `tests/unit/skeleton.test.mjs` (regiões, h1, IDs, links locais, noindex).
