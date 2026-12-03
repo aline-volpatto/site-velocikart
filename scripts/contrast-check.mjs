@@ -72,17 +72,26 @@ export function parseTokenFile(css) {
 }
 
 // Substitui var(--x) pelo valor de --x no escopo, recursivamente.
-export function resolveValue(value, scope, seen = new Set()) {
+// `cache` guarda cada token já resolvido: sem ele, var() em diamante
+// (--a → --b e --c → --d …) custaria 2^n chamadas. `seen` é o caminho atual,
+// usado só para detectar referência circular.
+export function resolveValue(value, scope, seen = new Set(), cache = new Map()) {
   return value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (_, name) => {
+    if (cache.has(name)) return cache.get(name);
     if (seen.has(name)) throw new Error(`Referência circular em ${name}`);
     if (!(name in scope)) throw new Error(`Token não definido: ${name}`);
-    return resolveValue(scope[name], scope, new Set([...seen, name]));
+    seen.add(name);
+    const resolved = resolveValue(scope[name], scope, seen, cache);
+    seen.delete(name);
+    cache.set(name, resolved);
+    return resolved;
   });
 }
 
 export function resolveScope(declarations) {
+  const cache = new Map();
   return Object.fromEntries(
-    Object.entries(declarations).map(([name, value]) => [name, resolveValue(value, declarations)]),
+    Object.entries(declarations).map(([name, value]) => [name, resolveValue(value, declarations, new Set(), cache)]),
   );
 }
 

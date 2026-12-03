@@ -115,14 +115,31 @@ for (const [page, expected] of Object.entries(PAGES)) {
   });
 }
 
-test('index.html: h1 na região do hero e seções com IDs congelados, na ordem', () => {
+// Conteúdo entre os marcadores de uma região.
+const regionBody = (html, name) =>
+  new RegExp(`<!-- @region ${name}:start -->([\\s\\S]*?)<!-- @region ${name}:end -->`).exec(html)?.[1];
+
+test('index.html: o único h1 fica na região do hero (VK-008), seções com IDs congelados, na ordem', () => {
   const html = read('index.html');
-  const hero = /<!-- @region VK-008 hero:start -->([\s\S]*?)<!-- @region VK-008 hero:end -->/.exec(html)[1];
-  assert.match(hero, /<h1>Velocikart<\/h1>/);
-  assert.match(hero, /Site em construção\./);
+  const hero = regionBody(html, 'VK-008 hero');
+  assert.ok(hero !== undefined, 'região VK-008 hero ausente');
+  assert.equal(hero.match(/<h1[\s>]/g)?.length, 1, 'esperado exatamente um <h1 na região VK-008');
   const main = /<main id="conteudo"[^>]*>([\s\S]*?)<\/main>/.exec(html)[1];
   const ids = [...main.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, SECTION_IDS);
+});
+
+test('index.html: a região header:brand-nav abre o <header> (skip link antes da marca)', () => {
+  const html = read('index.html');
+  assert.match(html, /<header class="site-header">\s*<!-- @region VK-006 header:brand-nav:start -->/);
+  const header = /<header class="site-header">([\s\S]*?)<\/header>/.exec(html)[1];
+  // Fora das regiões, o header só tem a faixa quadriculada (fora da grade).
+  const fixed = header.replace(/<!-- @region (VK-\d{3} [\w:-]+):start -->[\s\S]*?<!-- @region \1:end -->/g, '').trim();
+  assert.equal(fixed, '<div class="flagstrip site-header__flagstrip" aria-hidden="true"></div>');
+});
+
+test('index.html: #avaliacoes fica oculta até existir o link oficial do Google', () => {
+  assert.match(read('index.html'), /<section id="avaliacoes"[^>]*\shidden[\s>]/);
 });
 
 test('url() locais dos CSS apontam para arquivos existentes', () => {

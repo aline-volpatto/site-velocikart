@@ -192,4 +192,37 @@ Regras:
 - Temas: `[data-theme="dark"|"light"]` no `<html>`; sem o atributo, vale o fallback `@media (prefers-color-scheme)` em `:root:not([data-theme])`.
 - `components/*.css`: só seletores que começam por classe, só tokens, dentro de `@layer components`.
 - Páginas divididas em regiões `<!-- @region VK-0XX nome:start -->` / `:end`, uma por issue, separadas por linha em branco, para PRs paralelos sem conflito. Ordem no `<head>`: `head:core`, `head:csp`, `head:theme`, `head:styles`, `head:seo`. IDs das seções do `index.html`: `#inicio`, `#pista`, `#baterias`, `#lanchonete`, `#empresas`, `#avaliacoes`.
-- Testes de contrato: `tests/unit/variables.test.mjs` (valores do DESIGN_SYSTEM.md §3, nenhuma cor fora de `variables.css`, seletores dos componentes) e `tests/unit/skeleton.test.mjs` (regiões, h1, IDs, links locais, noindex).
+- Testes de contrato: `tests/unit/variables.test.mjs` (valores do DESIGN_SYSTEM.md §3 e §3b, nenhuma cor fora de `variables.css`, `--color-brand-*` só em `variables.css`, nenhuma cor nomeada nos componentes, tudo dentro de `@layer components`, seletores dos componentes) e `tests/unit/skeleton.test.mjs` (regiões, um único `<h1` na região VK-008, IDs, links locais, noindex, estrutura do header, `#avaliacoes` oculta).
+
+### 13.1 Scripts das issues
+
+- Cada issue põe a sua `<script type="module" src="assets/js/…">` **dentro da própria região** no HTML (por exemplo, a VK-006 na região `header:brand-nav`, a VK-012 na região `quote`). Módulos são adiados por padrão: executam depois do parse, na ordem do documento, então a posição no HTML não muda o comportamento. Não há arquivo de entrada comum nem stubs de JS; nenhuma issue edita a região de outra para carregar o seu script.
+- Exceção (VK-005): o anti-flash de tema é o arquivo externo **síncrono** `assets/js/theme-init.js`, sem `defer`, `async` nem `type="module"`, referenciado na região `head:theme` (antes dos CSS). Ele só lê a preferência salva e aplica `data-theme` no `<html>`. Não há script inline em nenhuma página.
+- Com isso, a CSP da VK-017 fica `script-src 'self'`, sem `'unsafe-inline'` nem hash.
+- A CSP entregue por `<meta http-equiv>` não aplica `frame-ancestors` (nem `report-uri` e `sandbox`). A proteção contra clickjacking depende de cabeçalho HTTP (`Content-Security-Policy: frame-ancestors 'none'` ou `X-Frame-Options: DENY`) na hospedagem, decisão da VK-017/VK-018.
+
+### 13.2 Header (VK-005 e VK-006)
+
+- O próprio `<header class="site-header">` é a grade (`layout.css`): áreas `brand`, `theme`, `nav` (no mobile, `"brand theme nav"`; a partir de 1024px, `"brand nav theme"`). Não há wrapper `.site-header__bar`.
+- A região `header:brand-nav` é o primeiro conteúdo do `<header>`. O skip link da VK-006 (`href="#conteudo"`) é o primeiro elemento dessa região, antes da marca, e é posicionado com `position: absolute` (escondido até receber foco), por isso não ocupa célula.
+- Todo filho direto do header precisa ter área ou sair do fluxo, para não cair numa célula implícita da grade:
+  - `.site-header__brand`, `.site-header__nav` e `.site-header__theme` já recebem `grid-area` no `layout.css`;
+  - o botão do menu mobile fica dentro de `.site-header__nav` (ou, se for filho direto, recebe `grid-area: nav`); o painel do menu aberto é posicionado (absolute/fixed) a partir do header;
+  - um wrapper que só agrupa elementos sem caixa própria usa `display: contents`;
+  - elementos fora do fluxo (skip link, faixa quadriculada `.site-header__flagstrip`) usam `position: absolute`.
+- A faixa quadriculada é markup fixo da VK-004, fora das regiões, no fim do `<header>`; o padding inferior do header soma a altura dela (6px).
+- A VK-006 também esconde o item de menu “Avaliações” enquanto `#avaliacoes` estiver oculta (ver 13.4).
+
+### 13.3 Arquivos compartilhados e páginas secundárias
+
+- `assets/css/variables.css` e `tests/contrast-pairs.json` são compartilhados. Uma issue da onda 1 que precise de token ou par de contraste novo pede ao Tech Lead, que consolida as mudanças no fim da onda. Se a issue não puder esperar, ela acrescenta **somente linhas novas, no fim do bloco certo** (`:root`, cada tema e o fallback correspondente; ou o fim do array `pairs`), sem reordenar nem editar linhas existentes, e registra isso na descrição do PR. Todo token de cor novo entra também na tabela §3 ou §3b do `DESIGN_SYSTEM.md` (o teste exige).
+- `privacidade.html` e `404.html` hoje só têm as regiões do `<head>` e a região `body` da VK-014. Depois que a onda 1 for aprovada (VK-005, VK-006 e VK-007), a VK-014 replica nelas o markup final de header (skip link, marca, navegação, seletor de tema, faixa) e footer do `index.html`, e o teste de regiões dessas páginas é atualizado na mesma issue.
+- Texto longo (o aviso de privacidade da VK-014) usa `--font-body` (system-ui), como na v3. O `body` com Rajdhani (`--font-sub`) vale para a interface: navegação, rótulos, textos curtos.
+
+### 13.4 Decisões de conteúdo já registradas
+
+- `#avaliacoes` fica com o atributo `hidden` enquanto não houver link oficial de avaliação no Google (decisão da responsável). A VK-013 só remove o `hidden` quando o link for confirmado.
+
+### 13.5 Riscos
+
+- `404.html` usa caminhos relativos (`assets/…`, `index.html`). Quando o servidor devolve a 404 para uma URL aninhada (por exemplo `/a/b/c`), o navegador resolve esses caminhos a partir de `/a/b/`, e CSS, fontes e links quebram. A solução fica para a VK-014/VK-018, quando a base de publicação for conhecida: caminhos absolutos com a base de publicação, ou `<base href="…">` com `base-uri 'self'` na CSP.

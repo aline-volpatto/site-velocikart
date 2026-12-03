@@ -98,11 +98,11 @@
   /* ---------- Faixa quadriculada (parada, 6px) ---------- */
   .flagstrip {
     height: 6px;
-    background-color: var(--color-brand-yellow);
+    background-color: var(--color-flagstrip-fill);
     background-image: conic-gradient(
-      var(--color-brand-black) 25%,
+      var(--color-flagstrip-check) 25%,
       transparent 0 50%,
-      var(--color-brand-black) 0 75%,
+      var(--color-flagstrip-check) 0 75%,
       transparent 0
     );
     background-size: 6px 6px;

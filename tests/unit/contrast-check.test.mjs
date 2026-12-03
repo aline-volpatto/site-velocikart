@@ -7,6 +7,7 @@ import {
   hexToRgb,
   parseTokenFile,
   readDeclarations,
+  resolveScope,
   resolveValue,
   themesFromCss,
 } from '../../scripts/contrast-check.mjs';
@@ -85,6 +86,31 @@ test('acusa tema ausente, token indefinido e referência circular', () => {
   assert.throws(() => themesFromCss(':root { --a: #000000; }'), /data-theme="dark"/);
   assert.throws(() => resolveValue('var(--x)', {}), /não definido/);
   assert.throws(() => resolveValue('var(--a)', { '--a': 'var(--b)', '--b': 'var(--a)' }), /circular/);
+});
+
+test('var() em diamante com 25 níveis resolve em menos de 200 ms (memoização)', () => {
+  // --l0 → --l1 duas vezes → --l2 duas vezes … sem cache seriam 2^25 chamadas.
+  // O último nível é vazio para que o tamanho do resultado não cresça.
+  const LEVELS = 25;
+  const scope = { [`--l${LEVELS}`]: '' };
+  for (let i = 0; i < LEVELS; i += 1) scope[`--l${i}`] = `var(--l${i + 1})var(--l${i + 1})`;
+  const start = performance.now();
+  const resolved = resolveScope(scope);
+  const elapsed = performance.now() - start;
+  assert.equal(resolved['--l0'], '');
+  assert.ok(elapsed < 200, `levou ${elapsed.toFixed(1)} ms`);
+  const startValue = performance.now();
+  assert.equal(resolveValue('var(--l0)', scope), '');
+  assert.ok(performance.now() - startValue < 200);
+});
+
+test('a memoização não esconde referência circular nem altera valores compartilhados', () => {
+  assert.throws(() => resolveScope({ '--a': 'var(--b)', '--b': 'var(--c)', '--c': 'var(--a)' }), /circular/);
+  assert.deepEqual(resolveScope({ '--x': '#000000', '--a': 'var(--x)', '--b': 'var(--x) var(--a)' }), {
+    '--x': '#000000',
+    '--a': '#000000',
+    '--b': '#000000 #000000',
+  });
 });
 
 test('readDeclarations ignora trechos sem dois-pontos', () => {

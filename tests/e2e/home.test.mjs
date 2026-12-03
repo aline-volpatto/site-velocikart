@@ -95,3 +95,24 @@ test('o servidor de teste não expõe arquivos ocultos nem sai da raiz', async (
   }
   assert.equal(await rawStatus('/index.html'), 200);
 });
+
+test('header: faixa quadriculada amarela ocupa a largura toda, no rodapé do header; #avaliacoes oculta', async () => {
+  await page.goto(`${server.url}/`);
+  const layout = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    const strip = document.querySelector('.site-header__flagstrip');
+    const box = strip.getBoundingClientRect();
+    return {
+      headerBottom: header.bottom, headerWidth: header.width,
+      stripBottom: box.bottom, stripLeft: box.left, stripWidth: box.width, stripHeight: box.height,
+      fill: getComputedStyle(strip).backgroundColor,
+      reviews: getComputedStyle(document.getElementById('avaliacoes')).display,
+    };
+  })())`));
+  assert.equal(layout.stripHeight, 6);
+  assert.equal(layout.stripLeft, 0);
+  assert.equal(layout.stripWidth, layout.headerWidth);
+  assert.equal(layout.stripBottom, layout.headerBottom);
+  assert.equal(layout.fill, 'rgb(253, 171, 1)');
+  assert.equal(layout.reviews, 'none');
+});

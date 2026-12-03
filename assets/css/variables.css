@@ -25,6 +25,10 @@
     --color-footer-text-secondary: #B3B3B3;
     --color-footer-link: var(--color-brand-yellow);
 
+    /* Faixa quadriculada do header: amarelo e preto nos dois temas (proposta v3) */
+    --color-flagstrip-fill: var(--color-brand-yellow);
+    --color-flagstrip-check: var(--color-brand-black);
+
     /* Tipografia: DESIGN_SYSTEM.md §7 */
     --font-display: "Goldman", "Helvetica Neue", Arial, sans-serif;
     --font-sub: "Rajdhani", "Helvetica Neue", Arial, sans-serif;

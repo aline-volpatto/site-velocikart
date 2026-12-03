@@ -50,6 +50,36 @@ Usados só para superfícies, bordas, texto secundário e estado desabilitado.
 
 Os componentes só leem tokens semânticos. Nenhum HEX fica dentro de componente.
 
+## 3b. Tokens complementares (derivados da v3)
+
+Tokens semânticos extras de `assets/css/variables.css`, tirados da proposta v3. Os do footer e da faixa quadriculada ficam no `:root` e não mudam com o tema. O teste `tests/unit/variables.test.mjs` confere esta tabela contra o CSS.
+
+| Token | Dark | Light |
+|---|---|---|
+| `--color-accent-mark` | #FDAB01 | #000000 |
+| `--color-highlight-mark` | transparent | #FDAB01 |
+| `--color-primary-action-hover-bg` | #FFFFFF | #000000 |
+| `--color-primary-action-hover-fg` | #000000 | #FDAB01 |
+| `--color-primary-action-border` | transparent | #000000 |
+| `--color-scrim` | rgb(0 0 0 / 0.55) | rgb(0 0 0 / 0.25) |
+| `--flag-rgb` | 255, 255, 255 | 0, 0, 0 |
+| `--flag-alpha` | 0.10 | 0.08 |
+| `--color-footer-bg` | #000000 | #000000 |
+| `--color-footer-text` | #FFFFFF | #FFFFFF |
+| `--color-footer-text-secondary` | #B3B3B3 | #B3B3B3 |
+| `--color-footer-link` | #FDAB01 | #FDAB01 |
+| `--color-flagstrip-fill` | #FDAB01 | #FDAB01 |
+| `--color-flagstrip-check` | #000000 | #000000 |
+
+Uso:
+- `--color-accent-mark`: marcadores e sublinhados de destaque (amarelo no Dark; preto no Light, porque amarelo sobre branco não passa de 1,91:1).
+- `--color-highlight-mark`: fundo amarelo atrás de texto preto no Light; transparente no Dark.
+- `--color-primary-action-hover-*` e `--color-primary-action-border`: estado hover do botão primário e o contorno preto que acompanha o amarelo no Light.
+- `--color-scrim`: véu atrás do modal.
+- `--flag-rgb` e `--flag-alpha`: quadrados da bandeira ondulando no hero; o canvas da VK-008 lê os dois com `getComputedStyle` e monta `rgba(r, g, b, a)`, como na v3.
+- `--color-footer-*`: footer fixo preto com texto branco nos dois temas.
+- `--color-flagstrip-*`: faixa quadriculada do header, amarelo e preto nos dois temas.
+
 ## 4. Regras de contraste (WCAG 2.1)
 
 | Par | Razão | Regra |

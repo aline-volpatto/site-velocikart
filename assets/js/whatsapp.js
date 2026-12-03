@@ -13,6 +13,22 @@ export function buildWhatsAppLink(text) {
   const url = `${WA_BASE}${WHATSAPP.e164}`;
   if (text === undefined || text === '') return url;
   if (typeof text !== 'string') throw new TypeError('A mensagem do WhatsApp precisa ser texto.');
-  // toWellFormed troca surrogates soltos por U+FFFD; sem isso, encodeURIComponent lança URIError.
-  return `${url}?text=${encodeURIComponent(text.toWellFormed())}`;
+  return `${url}?text=${encodeText(text)}`;
+}
+
+// Par válido (alto + baixo) é preservado; surrogate isolado é descartado.
+// Sem lookbehind no regex: o Safari anterior ao 16.4 não o reconhece.
+const SURROGATES = /([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g;
+
+// encodeURIComponent lança URIError com surrogate isolado. Onde existe,
+// toWellFormed troca o isolado por U+FFFD; em navegador antigo, sem o método,
+// o catch remove os isolados e codifica de novo.
+function encodeText(text) {
+  const wellFormed = typeof text.toWellFormed === 'function' ? text.toWellFormed() : text;
+  try {
+    return encodeURIComponent(wellFormed);
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    return encodeURIComponent(wellFormed.replace(SURROGATES, (_, pair) => pair ?? ''));
+  }
 }

@@ -25,3 +25,14 @@ export const OPENING_HOURS = Object.freeze({
   closes: '21h',
   closedDays: 'segunda e terça',
 });
+
+// Mesmos horários no formato do schema.org (OpeningHoursSpecification), para o
+// JSON-LD da VK-015. Manter em sincronia com OPENING_HOURS.
+export const OPENING_HOURS_SCHEMA = Object.freeze({
+  dayOfWeek: Object.freeze(['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']),
+  opens: '15:00',
+  closes: '21:00',
+});
+
+// Mensagem padrão do WhatsApp (proposta v3, ratificada pela responsável).
+export const DEFAULT_WHATSAPP_MESSAGE = 'Olá! Quero agendar uma bateria no Velocikart.';

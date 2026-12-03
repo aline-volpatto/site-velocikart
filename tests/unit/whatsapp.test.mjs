@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ADDRESS, INSTAGRAM, OPENING_HOURS, WHATSAPP } from '../../assets/js/business.js';
+import {
+  ADDRESS,
+  DEFAULT_WHATSAPP_MESSAGE,
+  INSTAGRAM,
+  OPENING_HOURS,
+  OPENING_HOURS_SCHEMA,
+  WHATSAPP,
+} from '../../assets/js/business.js';
 import { buildWhatsAppLink } from '../../assets/js/whatsapp.js';
 
 const BASE = `https://wa.me/${WHATSAPP.e164}`;
@@ -53,6 +60,38 @@ test('caracteres reservados não quebram a URL (& # ? % =)', () => {
 
 test('surrogate solto vira U+FFFD em vez de lançar URIError', () => {
   assert.equal(textOf(buildWhatsAppLink('a\uD800b')), 'a�b');
+});
+
+test('sem String.prototype.toWellFormed (navegador antigo), remove o surrogate isolado', () => {
+  const original = Object.getOwnPropertyDescriptor(String.prototype, 'toWellFormed');
+  delete String.prototype.toWellFormed;
+  try {
+    assert.equal(typeof 'x'.toWellFormed, 'undefined');
+    assert.equal(textOf(buildWhatsAppLink('a\uD800b')), 'ab');
+    assert.equal(textOf(buildWhatsAppLink('\uDC00x🏁y\uD83C')), 'x🏁y');
+    assert.equal(textOf(buildWhatsAppLink('Olá 🏁')), 'Olá 🏁');
+  } finally {
+    if (original) Object.defineProperty(String.prototype, 'toWellFormed', original);
+  }
+  assert.equal(typeof 'x'.toWellFormed, 'function');
+});
+
+test('mensagem padrão do WhatsApp (v3) gera link válido', () => {
+  assert.equal(DEFAULT_WHATSAPP_MESSAGE, 'Olá! Quero agendar uma bateria no Velocikart.');
+  assert.equal(textOf(buildWhatsAppLink(DEFAULT_WHATSAPP_MESSAGE)), DEFAULT_WHATSAPP_MESSAGE);
+});
+
+test('horários no formato do schema.org batem com OPENING_HOURS', () => {
+  assert.deepEqual(
+    { ...OPENING_HOURS_SCHEMA, dayOfWeek: [...OPENING_HOURS_SCHEMA.dayOfWeek] },
+    { dayOfWeek: ['Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '15:00', closes: '21:00' },
+  );
+  assert.ok(Object.isFrozen(OPENING_HOURS_SCHEMA));
+  assert.ok(Object.isFrozen(OPENING_HOURS_SCHEMA.dayOfWeek));
+  for (const key of ['opens', 'closes']) {
+    assert.match(OPENING_HOURS_SCHEMA[key], /^([01]\d|2[0-3]):[0-5]\d$/);
+    assert.equal(OPENING_HOURS_SCHEMA[key], `${OPENING_HOURS[key].replace('h', '').padStart(2, '0')}:00`);
+  }
 });
 
 test('rejeita mensagem que não é texto', () => {
