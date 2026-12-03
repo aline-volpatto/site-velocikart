@@ -1,0 +1,36 @@
+# Headers HTTP do site na Netlify (VK-017). Formato: https://docs.netlify.com/routing/headers/
+# O bloco /* vale para todas as respostas, inclusive a 404.html.
+# tests/unit/headers.test.mjs confere a sintaxe e os headers obrigatórios;
+# tests/e2e/csp.test.mjs abre as três páginas com estes headers e exige zero violações.
+#
+# Content-Security-Policy: tudo bloqueado por padrão (default-src 'none'), liberando só
+#   o que o site usa, e só do próprio domínio:
+#   - script-src 'self': só arquivos de assets/js; nenhum script inline (TECHNICAL_SPEC §13.1).
+#     O JSON-LD (application/ld+json) não é executável e não depende desta diretiva.
+#   - style-src 'self': só os <link> de assets/css; nenhum <style> nem atributo style=.
+#   - img-src 'self': logos e ícones de assets/img (sem data:).
+#   - font-src 'self': fontes locais de assets/fonts (inclusive o preload da Goldman).
+#   - manifest-src 'self': site.webmanifest.
+#   - form-action 'none': o formulário de orçamento nunca é enviado; o JS monta o link do WhatsApp.
+#   - frame-ancestors 'none': ninguém pode pôr o site num <iframe> (clickjacking).
+#   - base-uri 'none', object-src 'none' e worker-src 'none': sem <base>, sem plugins e sem workers.
+#   - require-trusted-types-for 'script' e trusted-types 'none': as APIs que transformam texto
+#     em HTML ou script (innerHTML, outerHTML, insertAdjacentHTML, document.write, eval…) ficam
+#     bloqueadas; o site só usa textContent e createElement.
+#   Links para WhatsApp, Instagram e Maps são navegação e não passam pela CSP.
+# X-Content-Type-Options: o navegador não adivinha o tipo do arquivo (MIME sniffing).
+# Referrer-Policy: nenhum endereço de origem é enviado a outros sites.
+# Cross-Origin-Opener-Policy: outra janela (aberta por link ou que abriu o site) não
+#   compartilha o contexto de navegação com o site. CORP fica de fora (sem recursos para terceiros).
+# Permissions-Policy: desliga recursos do navegador que o site não usa.
+# Strict-Transport-Security: 1 ano só de HTTPS, sem includeSubDomains e sem preload,
+#   porque o domínio definitivo ainda não foi escolhido.
+# Cache: nada aqui. HTML, CSS e JS não têm versão no nome; o padrão da Netlify
+#   (revalidar a cada visita) evita misturar arquivos de versões diferentes.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; worker-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
+  Strict-Transport-Security: max-age=31536000

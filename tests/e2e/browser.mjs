@@ -124,7 +124,9 @@ class Page {
     return this.connection.send(method, params, this.sessionId);
   }
 
-  async goto(url) {
+  // Devolve o status HTTP do documento. `allowHttpError: true` aceita 4xx/5xx
+  // (ex.: abrir de propósito a página 404 servida para um caminho inexistente).
+  async goto(url, { allowHttpError = false } = {}) {
     const loaded = this.connection.waitFor('Page.loadEventFired', this.sessionId);
     const { errorText } = await this.send('Page.navigate', { url });
     if (errorText) {
@@ -135,7 +137,8 @@ class Page {
     // Status HTTP do documento (Navigation Timing). 4xx/5xx falham o goto,
     // para um teste não passar em cima de uma página de erro.
     const status = await this.evaluate('performance.getEntriesByType("navigation")[0]?.responseStatus ?? null');
-    assertHttpOk(url, status);
+    if (!allowHttpError) assertHttpOk(url, status);
+    return status;
   }
 
   // Roda `source` em todo documento novo desta página, antes de qualquer script

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fromRoot } from './root-paths.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -27,7 +28,9 @@ const expectedHeader = region(index, 'VK-006 header:brand-nav')
   .replace(/<!--[\s\S]*?-->/g, '');
 
 for (const page of SECONDARY) {
-  const html = read(page);
+  // A 404 usa caminhos a partir da raiz (VK-017); aqui ela é comparada sem a "/"
+  // inicial. tests/unit/hardening.test.mjs garante que nenhum caminho dela é relativo.
+  const html = page === '404.html' ? fromRoot(read(page)) : read(page);
 
   test(`${page}: header igual ao do index.html, com links para index.html#secao`, () => {
     assert.equal(region(html, 'VK-006 header:brand-nav').replace(/<!--[\s\S]*?-->/g, ''), expectedHeader);
@@ -95,12 +98,12 @@ test('privacidade.html: sem data, sem <time>, sem link e sem outro conteúdo no 
 });
 
 // ---------- 404 ----------
-test('404.html: só o h1 curto e o link "Voltar ao início" para index.html', () => {
+test('404.html: só o h1 curto e o link "Voltar ao início" para /index.html', () => {
   const body = region(read('404.html'), 'VK-014 body');
   assert.equal(textOf(body), 'Página não encontrada Voltar ao início');
   const links = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   assert.equal(links.length, 1);
-  assert.match(links[0][1], /\shref="index\.html"/);
+  assert.match(links[0][1], /\shref="\/index\.html"/);
   assert.doesNotMatch(links[0][1], /target=/);
 });
 

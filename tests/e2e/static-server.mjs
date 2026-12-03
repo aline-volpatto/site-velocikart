@@ -2,6 +2,10 @@
 // numa porta livre escolhida pelo sistema, e nunca serve arquivos ocultos
 // (.git/, .claude/, .env etc.) nem caminhos fora da raiz do site, inclusive
 // por link simbólico.
+//
+// Como a Netlify (VK-017), um caminho inexistente recebe o 404.html da raiz,
+// com status 404. Opcional: `headers` (ex.: loadSiteHeaders(root), de
+// netlify-headers.mjs) acrescenta headers a todas as respostas.
 
 import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
@@ -53,26 +57,37 @@ export async function isInsideRoot(root, file) {
   }
 }
 
-export function startServer({ root = '.', port = 0 } = {}) {
+export function startServer({ root = '.', port = 0, headers = {} } = {}) {
   const server = createServer(async (req, res) => {
     const send = (status, body, type = 'text/plain; charset=utf-8') => {
+      // Os headers opcionais vêm primeiro: não sobrescrevem Content-Type nem nosniff.
       res.writeHead(status, {
+        ...headers,
         'Content-Type': type,
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
       });
       res.end(req.method === 'HEAD' ? undefined : body);
     };
+    const notFound = async () => {
+      try {
+        send(404, await readFile(join(root, '404.html')), TYPES['.html']);
+      } catch {
+        send(404, 'Não encontrado');
+      }
+    };
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'Método não permitido');
     let file = resolveSafePath(root, req.url ?? '/');
-    if (!file) return send(404, 'Não encontrado');
+    if (!file) return notFound();
+    let body;
     try {
       if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-      if (!(await isInsideRoot(root, file))) return send(404, 'Não encontrado');
-      send(200, await readFile(file), TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
+      if (!(await isInsideRoot(root, file))) return notFound();
+      body = await readFile(file);
     } catch {
-      send(404, 'Não encontrado');
+      return notFound();
     }
+    send(200, body, TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
   });
   return new Promise((resolvePromise, reject) => {
     server.once('error', reject);
