@@ -71,6 +71,11 @@ function init() {
 
   apply(current());
 
+  // Sem JS o seletor fica oculto (atributo hidden no HTML); aqui ele aparece.
+  // Vem antes das assinaturas: se uma delas falhar num navegador antigo, o
+  // seletor continua visível e funcional.
+  for (const group of document.querySelectorAll('[data-theme-toggle]')) group.hidden = false;
+
   for (const button of buttons) {
     button.addEventListener('click', () => {
       const theme = button.dataset.themeValue;
@@ -82,9 +87,12 @@ function init() {
   }
 
   // Sem escolha manual, acompanha a mudança do sistema ao vivo.
-  system.addEventListener('change', () => {
+  const onSystemChange = () => {
     if (!manual) apply(current(), { animate: true });
-  });
+  };
+  // Safari < 14 só tem addListener.
+  if (typeof system.addEventListener === 'function') system.addEventListener('change', onSystemChange);
+  else system.addListener?.(onSystemChange);
 
   // Mantém outras abas da mesma origem em sincronia com a escolha salva.
   window.addEventListener('storage', (event) => {
@@ -93,8 +101,6 @@ function init() {
     apply(current(), { animate: true });
   });
 
-  // Sem JS o seletor fica oculto (atributo hidden no HTML); aqui ele aparece.
-  for (const group of document.querySelectorAll('[data-theme-toggle]')) group.hidden = false;
 }
 
 if (typeof document !== 'undefined') init();

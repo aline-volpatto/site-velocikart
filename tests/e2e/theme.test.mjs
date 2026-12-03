@@ -161,6 +161,20 @@ test('sem escolha salva, a mudança do sistema troca o tema ao vivo', async () =
   assert.equal(await stored(), null);
 });
 
+test('evento storage de outra aba aplica a escolha salva e ignora valor inválido', async () => {
+  await page.emulateMedia({ 'prefers-color-scheme': 'light' });
+  await open('/');
+  assert.equal(await theme(), 'light');
+  // Simula outra aba: grava no storage e dispara o evento que o navegador enviaria.
+  await page.evaluate(`localStorage.setItem(${JSON.stringify(KEY)}, 'dark');
+    window.dispatchEvent(new StorageEvent('storage', { key: ${JSON.stringify(KEY)} }))`);
+  await waitUntil('document.documentElement.dataset.theme === "dark"', 'storage → dark');
+  assert.deepEqual(await pressed(), { dark: 'true', light: 'false' });
+  await page.evaluate(`localStorage.setItem(${JSON.stringify(KEY)}, 'purple');
+    window.dispatchEvent(new StorageEvent('storage', { key: ${JSON.stringify(KEY)} }))`);
+  await waitUntil('document.documentElement.dataset.theme === "light"', 'valor inválido → sistema');
+});
+
 test('sem flash: data-theme já existe quando o <body> é inserido', async () => {
   await addInitScript(`
     window.__themeAtBody = 'body não observado';
