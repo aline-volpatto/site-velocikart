@@ -10,7 +10,12 @@ import { buildWhatsAppLink } from '../../assets/js/whatsapp.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const CTA = '#baterias .heats-cta';
-const FORBIDDEN = ['Bateria individual', 'Entre amigos', 'Grand Prix', '15 MIN', 'R$'];
+const FORBIDDEN = [
+  'Bateria individual', 'Entre amigos', 'Grand Prix', '15 MIN', 'R$',
+  'Para quem quer sentir a pista', 'Grupo fechado', 'Classificação e corrida',
+];
+// Valores e durações em qualquer grafia ("R $", "60 reais", "15 minutos", "20 min").
+const MONEY_OR_TIME = /R\s*\$|\breais\b|\d+\s*(min|minutos)\b/i;
 const MAX_TABS = 60;
 let server;
 let browser;
@@ -78,7 +83,7 @@ test('CTA: href é a saída de buildWhatsAppLink, abre em nova aba com rel segur
   assert.equal(new URL(cta.href).searchParams.get('text'), HEATS_WHATSAPP_MESSAGE);
   assert.equal(cta.target, '_blank');
   assert.deepEqual(cta.rel.split(/\s+/).sort(), ['noopener', 'noreferrer']);
-  assert.match(cta.text, /^Consulte pelo WhatsApp/);
+  assert.equal(cta.text.replace(/\s+/g, ' ').trim(), 'Consulte pelo WhatsApp (abre em nova aba)');
   assert.ok(cta.classes.includes('btn') && cta.classes.includes('btn--primary'));
 });
 
@@ -103,6 +108,7 @@ test('seção: eyebrow, h2 rotulando a seção e lead; sem tipos, durações nem
     assert.ok(!section.html.includes(term), `termo proibido no HTML: ${term}`);
   }
   assert.doesNotMatch(section.text, /\bmin\b/i);
+  assert.doesNotMatch(section.text, MONEY_OR_TIME);
 });
 
 for (const theme of ['dark', 'light']) {
@@ -120,8 +126,8 @@ for (const theme of ['dark', 'light']) {
   });
 }
 
-test('360 px: sem estouro horizontal e CTA dentro da tela, com alvo de 24 px', async () => {
-  await page.setViewport(360, 800);
+for (const width of [360, 768, 1024, 1440]) test(`${width} px: sem estouro horizontal e CTA dentro da tela, com alvo de 24 px`, async () => {
+  await page.setViewport(width, 800);
   await page.goto(`${server.url}/`);
   const box = JSON.parse(await page.evaluate(`JSON.stringify((() => {
     const doc = document.documentElement;
@@ -135,6 +141,6 @@ test('360 px: sem estouro horizontal e CTA dentro da tela, com alvo de 24 px', a
   })())`));
   assert.ok(box.scrollWidth <= box.clientWidth, `página com ${box.scrollWidth}px em ${box.clientWidth}px`);
   assert.ok(box.sectionScroll <= box.sectionClient, 'a seção estoura a própria largura');
-  assert.ok(box.left >= 0 && box.right <= 360, `CTA fora da tela: ${box.left}–${box.right}`);
+  assert.ok(box.left >= 0 && box.right <= width, `CTA fora da tela: ${box.left}–${box.right}`);
   assert.ok(box.width >= 24 && box.height >= 24);
 });

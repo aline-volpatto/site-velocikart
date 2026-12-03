@@ -13,7 +13,12 @@ const html = readFileSync(`${root}index.html`, 'utf8');
 const region = html.match(/<!-- @region VK-010 heats:start -->([\s\S]*?)<!-- @region VK-010 heats:end -->/)?.[1] ?? '';
 
 // Exemplos da v3 que não podem aparecer enquanto não houver dados confirmados.
-const FORBIDDEN = ['Bateria individual', 'Entre amigos', 'Grand Prix', '15 MIN', 'R$'];
+const FORBIDDEN = [
+  'Bateria individual', 'Entre amigos', 'Grand Prix', '15 MIN', 'R$',
+  'Para quem quer sentir a pista', 'Grupo fechado', 'Classificação e corrida',
+];
+// Valores e durações em qualquer grafia ("R $", "60 reais", "15 minutos", "20 min").
+const MONEY_OR_TIME = /R\s*\$|\breais\b|\d+\s*(min|minutos)\b/i;
 
 const ctaOf = (source) => source.match(/<a\b[^>]*\bclass="[^"]*\bheats-cta\b[^"]*"[^>]*>/)?.[0] ?? '';
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
@@ -46,4 +51,5 @@ test('a região VK-010 é section#baterias com aria-labelledby apontando para o 
 test('a região VK-010 não traz tipos, durações nem valores da v3', () => {
   for (const term of FORBIDDEN) assert.ok(!region.includes(term), `termo proibido: ${term}`);
   assert.doesNotMatch(region, /\bmin\b/i);
+  assert.doesNotMatch(region, MONEY_OR_TIME);
 });
