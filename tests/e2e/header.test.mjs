@@ -187,10 +187,9 @@ test('mobile 360: menu fechado, abre completo, Esc fecha e devolve o foco ao bot
   assert.equal(s.expanded, 'false');
   assert.equal(s.menuDisplay, 'none');
 
-  // Teclado: skip → marca → botão; Enter abre.
-  await press('Tab');
-  await press('Tab');
-  await press('Tab');
+  // Teclado: skip → marca → tema (lua, sol) → botão; Enter abre. A ordem completa
+  // nas três páginas fica em pages.test.mjs (VK-014).
+  for (let i = 0; i < 5; i += 1) await press('Tab');
   assert.equal(await focused(), 'site-header__menu-toggle|');
   await press('Enter');
   s = await state();
