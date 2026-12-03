@@ -32,9 +32,45 @@
   <!-- @region VK-004 head:styles:end -->
 
   <!-- @region VK-015 head:seo:start -->
-  <!-- Indexação desligada até a confirmação dos dados com a proprietária (docs/PLANEJAMENTO.md › Revisão 1). -->
+  <!-- Interruptor de indexação: desligado até a confirmação dos dados com a proprietária (docs/ATIVACAO_SEO.md). -->
   <meta name="robots" content="noindex, nofollow">
-  <title>Velocikart — em construção</title>
+  <title>Velocikart — Kart indoor em Porto Belo/SC</title>
+  <meta name="description" content="Kart indoor em pista coberta no Perequê, Porto Belo/SC: chuva ou sol. Escolha a bateria e agende pelo WhatsApp.">
+  <!-- canonical, og:url, og:image e twitter:card exigem URL absoluta: entram com o domínio (docs/ATIVACAO_SEO.md). -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Velocikart">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Velocikart — Kart indoor em Porto Belo/SC">
+  <meta property="og:description" content="Kart indoor em pista coberta no Perequê, Porto Belo/SC: chuva ou sol. Escolha a bateria e agende pelo WhatsApp.">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <!-- Dados estruturados: só dados confirmados de assets/js/business.js (conferidos em tests/unit/seo.test.mjs). -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SportsActivityLocation",
+    "name": "Velocikart",
+    "description": "Kart indoor em pista coberta no Perequê, Porto Belo/SC.",
+    "telephone": "+55 47 99722-4651",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Gov. Celso Ramos, 345, Perequê",
+      "addressLocality": "Porto Belo",
+      "addressRegion": "SC",
+      "addressCountry": "BR"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "opens": "15:00",
+        "closes": "21:00"
+      }
+    ],
+    "sameAs": ["https://www.instagram.com/velocikart.racing/"]
+  }
+  </script>
   <!-- @region VK-015 head:seo:end -->
 </head>
 <body class="site-body">

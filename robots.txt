@@ -1,0 +1,8 @@
+# Velocikart: rastreamento liberado de propósito.
+# Enquanto a indexação estiver desligada, cada página tem
+# <meta name="robots" content="noindex, nofollow">, e o buscador só consegue
+# ler esse noindex se puder rastrear a página. Bloquear aqui com Disallow faria
+# o contrário: a URL poderia aparecer no Google sem o noindex ser lido.
+# A linha "Sitemap:" exige URL absoluta e entra com o domínio (docs/ATIVACAO_SEO.md).
+User-agent: *
+Allow: /

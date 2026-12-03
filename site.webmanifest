@@ -1,0 +1,14 @@
+{
+  "name": "Velocikart",
+  "short_name": "Velocikart",
+  "description": "Kart indoor em pista coberta no Perequê, Porto Belo/SC.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
