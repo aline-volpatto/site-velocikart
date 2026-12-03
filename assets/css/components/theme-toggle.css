@@ -1,0 +1,6 @@
+/*
+ * Seletor de tema (lua/sol) no header.
+ * Dono: VK-005. Arquivo reservado; o componente entra na issue indicada.
+ * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
+ * e tudo dentro de @layer components.
+ */

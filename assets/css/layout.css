@@ -1,0 +1,99 @@
+/*
+ * Layout: página, contêiner, seções, grade do header e áreas de main e footer.
+ * Contrato da onda 1 (docs/TECHNICAL_SPEC.md §13): o próprio <header class="site-header">
+ * é a grade. Cada filho direto entra numa área nomeada ou sai do fluxo:
+ *   - .site-header__brand, .site-header__nav, .site-header__theme → áreas brand/nav/theme;
+ *   - skip link (VK-006) e .site-header__flagstrip → position: absolute, sem célula;
+ *   - botão do menu mobile (VK-006) → dentro de .site-header__nav (ou com grid-area: nav);
+ *   - wrapper sem caixa própria → display: contents.
+ * Nenhum filho pode ficar sem área: cairia numa célula implícita e quebraria a linha.
+ * Breakpoints: 768px, 1024px e 1440px.
+ */
+
+@layer layout {
+  /* Footer sempre no fim, mesmo com pouco conteúdo. */
+  .site-body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Largura útil limitada; a margem lateral nunca fica menor que --space. */
+  .container,
+  .section {
+    padding-inline: max(var(--space), (100% - var(--container-max)) / 2);
+  }
+
+  .section {
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .site-main > .section:first-child {
+    border-top: 0;
+  }
+
+  /* Header: marca │ navegação │ tema. No mobile, a navegação fica depois do tema
+     (menu compacto da VK-006). A faixa quadriculada (6px) fica no rodapé do header,
+     fora da grade, por isso o padding inferior soma a altura dela. */
+  .site-header {
+    --flagstrip-height: 6px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "brand theme nav";
+    align-items: center;
+    gap: var(--space-md);
+    padding-block: var(--space-sm) calc(var(--space-sm) + var(--flagstrip-height));
+    padding-inline: max(var(--space), (100% - var(--container-max)) / 2);
+  }
+
+  .site-header__flagstrip {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: var(--flagstrip-height);
+  }
+
+  .site-header__brand {
+    grid-area: brand;
+  }
+
+  .site-header__nav {
+    grid-area: nav;
+  }
+
+  .site-header__theme {
+    grid-area: theme;
+  }
+
+  .site-footer {
+    background-color: var(--color-footer-bg);
+    color: var(--color-footer-text);
+  }
+
+  .site-footer__inner {
+    padding-block: var(--space-lg);
+    padding-inline: max(var(--space), (100% - var(--container-max)) / 2);
+  }
+
+  @media (min-width: 768px) {
+    .site-header {
+      gap: var(--space-lg);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-header {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "brand nav theme";
+    }
+
+    .site-header__nav {
+      justify-self: end;
+    }
+  }
+
+  /* 1440px: a largura útil já para em --container-max; sem ajuste extra na base. */
+}

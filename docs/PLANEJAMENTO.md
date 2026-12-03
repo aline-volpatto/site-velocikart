@@ -67,7 +67,7 @@ velocikart-site/
 ├── 404.html
 ├── robots.txt / sitemap.xml   # sitemap só depois do domínio definido
 ├── assets/
-│   ├── css/  tokens.css · base.css · layout.css · components.css   (via @layer)
+│   ├── css/  variables.css · base.css · layout.css · components.css   (via @layer)
 │   ├── js/   theme.js · nav.js · flag.js · form.js · whatsapp.js · validators.js   (ES modules)
 │   ├── fonts/  goldman-700.woff2 · rajdhani-500/600/700.woff2   (OFL, auto-hospedadas)
 │   └── img/  logo (PNG/WebP 1x/2x a partir do PDF vetorial), favicons, og-image
@@ -80,7 +80,7 @@ velocikart-site/
 
 Decisões:
 - **Script anti-flash inline e bloqueante no `<head>`** (≈ 10 linhas): lê `localStorage['velocikart-theme']` e, se não houver valor, usa `prefers-color-scheme`. Aplica `data-theme` e `color-scheme` antes da primeira pintura. A CSP o libera por hash.
-- **Tokens:** a marca em `:root`; os semânticos em `[data-theme="dark"]` e `[data-theme="light"]`, com os valores exatos de `DESIGN_SYSTEM.md` §3. Nenhum HEX fora de `tokens.css`.
+- **Tokens:** a marca em `:root`; os semânticos em `[data-theme="dark"]` e `[data-theme="light"]`, com os valores exatos de `DESIGN_SYSTEM.md` §3. Nenhum HEX fora de `variables.css`.
 - **WhatsApp:** uma única fonte para o número (`whatsapp.js`) e funções puras para montar mensagens, testadas. Os links continuam funcionando sem JS.
 - **Formulário de orçamento:** sem servidor. Valida no cliente, monta a mensagem e mostra o modal “Vamos para o WhatsApp?”. Só o clique da pessoa abre o `wa.me`. Nenhum dado é guardado nem enviado a terceiros pelo site.
 - **Avaliações:** curadoria manual de avaliações reais. Puxar automaticamente pela API do Google Places exigiria chave e servidor (fora do escopo e um risco de segredo exposto).
@@ -159,8 +159,8 @@ Todas as issues têm **1 PR com no máximo 5 commits**, branch `feature/VK-XXX-s
 - **Como foi entregue (02/12/2026, issue #5):** a rasterização usa JXA (`osascript -l JavaScript` com AppKit) no lugar do `sips`, que no sandbox falha ao gravar o temporário em `/var/folders/…/T`. Saem só PNG 1x/2x (sem WebP), mais favicon 32, apple-touch-icon 180, ícones 192/512 e og-image. O fundo dos ícones e da og-image é preto, por decisão da responsável no preview (03/12/2026); o plano falava em "fundo da marca" sem definir a cor. SVG não feito (opcional). 5 commits.
 
 **VK-004 · Tokens, base e tipografia** — *depende da autorização das fontes*
-- Escopo: `tokens.css` (exatamente `DESIGN_SYSTEM.md` §3), reset, `@font-face` de Goldman 700 e Rajdhani 500/600/700 (woff2, `font-display: swap`, preload só da Goldman), escala tipográfica e espaçamentos.
-- Aceite: zero HEX fora de `tokens.css` (teste com grep); contraste de todos os pares aprovado; fontes servidas localmente, sem requisição externa.
+- Escopo: `variables.css` (exatamente `DESIGN_SYSTEM.md` §3), reset, `@font-face` de Goldman 700 e Rajdhani 500/600/700 (woff2, `font-display: swap`, preload só da Goldman), escala tipográfica e espaçamentos.
+- Aceite: zero HEX fora de `variables.css` (teste com grep); contraste de todos os pares aprovado; fontes servidas localmente, sem requisição externa.
 - Commits previstos: 3.
 
 **VK-005 · Sistema de temas Dark/Light**
@@ -277,7 +277,7 @@ Revisão de segurança por PR: gitleaks, checklist da tabela acima e checagem da
 | E2E | Chrome headless + DevTools Protocol (WebSocket nativo do Node 26) | Tema: preferência do SO emulada, toggle por clique e teclado, persistência após reload, ausência de flash, `localStorage` bloqueado. Menu mobile. Fluxo do formulário. Reduced-motion. Links do WhatsApp. |
 | Visual | Screenshots reais 360/768/1024/1440 × Dark/Light | Comparação com a v3 e anexos do PR |
 | Contraste | `scripts/contrast-check.mjs` | Todos os pares de tokens contra WCAG 2.2 AA |
-| Estático | `node --check`, grep de HEX fora de `tokens.css`, checagem de links internos | Higiene |
+| Estático | `node --check`, grep de HEX fora de `variables.css`, checagem de links internos | Higiene |
 | Segurança | gitleaks + checklist da seção 6 + console da CSP | Segredos e XSS |
 | Manual | Você valida no preview local; VoiceOver e teclado na VK-017 | Aceite humano |
 
@@ -368,3 +368,46 @@ A nota “4,4 / 384” vem de uma ficha de ~9 anos e **não será usada**. A se�
 
 ### Checklist da proprietária (ajustes depois de no ar)
 Horário · dados da pista (300 m, 6,5 HP) · baterias (tipos, durações, valores) · avaliações reais e link oficial de avaliação · aviso de privacidade · fotos e vídeos com direito de uso · domínio · ativação da indexação.
+
+## Revisão 2 — execução em ondas (02/12/2026)
+
+Aprovada pela responsável ("A- sim. B-F1 C-Sim D-Ok"), depois do merge do PR #2 (VK-001 + VK-002) na `main`.
+
+**A. Governança**
+- **Ondas em vez de ordem estrita.** Todo PR parte da `main` e nenhum é empilhado.
+- **Esqueleto dentro da VK-004.** Arquivos por componente e regiões marcadas no HTML, para que cada issue só toque o que é dela.
+- **`whatsapp.js` antecipado da VK-007 para a VK-004.** Junto vem o `business.js`, fonte única dos dados de contato.
+- **Status por issue** em `docs/status/VK-XXX.md`. O Tech Lead consolida o `PROJECT_STATUS.md` uma vez por onda.
+- **Screenshots** versionados em `docs/screenshots/VK-XXX/`.
+
+**B. Fontes (F1).** Os woff2 com subset latin vêm do Google Fonts (`fonts.googleapis.com` e `fonts.gstatic.com`). A responsável libera os hosts no `settings.json` só durante o download. Origem e SHA-256 ficam registrados em `assets/fonts/FONTES.md`.
+
+**C. v3 × Design System**
+- **Cinzas:** valem os do `DESIGN_SYSTEM.md` §3, não os da v3.
+- **Acessibilidade acima da v3:**
+  - links do footer sublinhados;
+  - contorno preto no botão de tema ativo, no Light;
+  - alvos de toque de no mínimo 24×24 px;
+  - prefixos "Erro:" e "Pronto:" nas mensagens.
+- **Mobile**, que a v3 não tem: derivado dos componentes da v3 e aprovado no preview.
+
+**D. Conteúdo**
+- **Confirmados:**
+  - "Perequê · Porto Belo/SC";
+  - "seg e ter fechado";
+  - os textos do hero da v3: "Acelere na pista indoor", "Pista coberta, chuva ou sol. Escolha a bateria e agende pelo WhatsApp." e a mensagem padrão do WhatsApp.
+- **Pista:** entra sem números até a proprietária confirmar. Texto de apoio: "Kart indoor em pista coberta: dá para correr com chuva ou sol."
+- **Baterias:** só o CTA "Consulte pelo WhatsApp".
+- **Avaliações:** sem link oficial de avaliação, a seção fica oculta.
+- **Formulário:** a capacidade de pilotos continua pendente; o limite é definido no plano da VK-012.
+- **Domínio e endereço do site:** pendentes. Precisam ser definidos até a onda 2.
+
+| Onda | Issues (PRs em paralelo) | Começa após |
+|---|---|---|
+| 0 | VK-003 ‖ VK-004 | merge do #2 ✅ |
+| 1 | VK-005, 006, 007, 008, 009, 010, 011, 012, 013, 015 | merge da onda 0 |
+| 2 | VK-014 | merge de 005, 006 e 007 |
+| 3 | VK-017 | merge de todas |
+| — | VK-018 | VK-017 + autorização de publicação |
+
+**Nota (03/12/2026):** o arquivo de tokens chama-se `assets/css/variables.css` (teste: `tests/unit/variables.test.mjs`). O nome `tokens.css` batia com a regra `**/*token*` do sandbox, que protege segredos. Por decisão da responsável, o arquivo foi renomeado e a regra de segurança ficou como estava.

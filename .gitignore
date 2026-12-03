@@ -13,6 +13,7 @@ credentials*.json
 # Claude Code: configurações pessoais (o settings.json do projeto é versionado)
 .claude/settings.local.json
 .claude/.cc-writes/
+.claude/worktrees/
 
 # Sistema e editores
 .DS_Store

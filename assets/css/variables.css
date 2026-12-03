@@ -1,0 +1,171 @@
+@layer reset, tokens, base, layout, components;
+
+/*
+ * Tokens do Velocikart. ÚNICO arquivo com valores de cor (HEX, rgb()).
+ * Fonte dos valores: DESIGN_SYSTEM.md §2 (marca) e §3 (semânticos por tema).
+ * Componentes leem só tokens semânticos; nunca a marca nem um HEX.
+ *
+ * Temas: [data-theme="dark"|"light"] no <html> (aplicado pela VK-005).
+ * Sem data-theme, vale o fallback por prefers-color-scheme no fim do arquivo,
+ * que repete os blocos dos temas (o teste variables.test.mjs garante a igualdade).
+ *
+ * Breakpoints (media queries não leem variáveis): 768px, 1024px e 1440px.
+ */
+
+@layer tokens {
+  :root {
+    /* Marca: DESIGN_SYSTEM.md §2 */
+    --color-brand-yellow: #FDAB01;
+    --color-brand-black: #000000;
+    --color-brand-white: #FFFFFF;
+
+    /* Footer fixo: preto com texto branco nos dois temas (proposta v3) */
+    --color-footer-bg: var(--color-brand-black);
+    --color-footer-text: var(--color-brand-white);
+    --color-footer-text-secondary: #B3B3B3;
+    --color-footer-link: var(--color-brand-yellow);
+
+    /* Faixa quadriculada do header: amarelo e preto nos dois temas (proposta v3) */
+    --color-flagstrip-fill: var(--color-brand-yellow);
+    --color-flagstrip-check: var(--color-brand-black);
+
+    /* Tipografia: DESIGN_SYSTEM.md §7 */
+    --font-display: "Goldman", "Helvetica Neue", Arial, sans-serif;
+    --font-sub: "Rajdhani", "Helvetica Neue", Arial, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    /* Escala tipográfica da v3 (40/22/19/17/15/14/13/12 px) */
+    --font-size-hero: 2.5rem;      /* 40px */
+    --font-size-title: 1.375rem;   /* 22px */
+    --font-size-subtitle: 1.1875rem; /* 19px */
+    --font-size-lead: 1.0625rem;   /* 17px */
+    --font-size-body: 0.9375rem;   /* 15px */
+    --font-size-small: 0.875rem;   /* 14px */
+    --font-size-label: 0.8125rem;  /* 13px */
+    --font-size-xs: 0.75rem;       /* 12px */
+
+    /* Espaçamento. --space é a margem lateral (28px na v3), fluida entre 20 e 40px. */
+    --space: clamp(1.25rem, 4vw, 2.5rem);
+    --space-2xs: 0.25rem; /* 4px */
+    --space-xs: 0.5rem;   /* 8px */
+    --space-sm: 0.75rem;  /* 12px */
+    --space-md: 1rem;     /* 16px */
+    --space-lg: 1.5rem;   /* 24px */
+    --space-xl: 2.5rem;   /* 40px */
+    --space-2xl: 4rem;    /* 64px */
+    --container-max: 75rem; /* 1200px */
+
+    /* Forma, foco e alvos de toque */
+    --radius: 2px;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+    --target-min: 24px; /* WCAG 2.2 · 2.5.8 */
+
+    /* Movimento */
+    --duration-theme: 200ms;
+
+    /* Camadas */
+    --z-base: 0;
+    --z-raised: 10;
+    --z-header: 100;
+    --z-scrim: 900;
+    --z-modal: 1000;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-background: var(--color-brand-black);
+    --color-surface: #141414;
+    --color-surface-raised: #1F1F1F;
+    --color-text-primary: var(--color-brand-white);
+    --color-text-secondary: #B3B3B3;
+    --color-text-accent: var(--color-brand-yellow);
+    --color-border: #333333;
+    --color-border-strong: #8A8A8A;
+    --color-primary-action: var(--color-brand-yellow);
+    --color-on-primary-action: var(--color-brand-black);
+    --color-focus-ring: var(--color-brand-yellow);
+    --color-accent-mark: var(--color-brand-yellow);
+    --color-highlight-mark: transparent;
+    --color-primary-action-hover-bg: var(--color-brand-white);
+    --color-primary-action-hover-fg: var(--color-brand-black);
+    --color-primary-action-border: transparent;
+    --color-scrim: rgb(0 0 0 / 0.55);
+    --flag-rgb: 255, 255, 255;
+    --flag-alpha: 0.10;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-background: var(--color-brand-white);
+    --color-surface: #F5F5F5;
+    --color-surface-raised: var(--color-brand-white);
+    --color-text-primary: var(--color-brand-black);
+    --color-text-secondary: #4D4D4D;
+    --color-text-accent: var(--color-brand-black);
+    --color-border: #D9D9D9;
+    --color-border-strong: #6B6B6B;
+    --color-primary-action: var(--color-brand-yellow);
+    --color-on-primary-action: var(--color-brand-black);
+    --color-focus-ring: var(--color-brand-black);
+    --color-accent-mark: var(--color-brand-black);
+    --color-highlight-mark: var(--color-brand-yellow);
+    --color-primary-action-hover-bg: var(--color-brand-black);
+    --color-primary-action-hover-fg: var(--color-brand-yellow);
+    --color-primary-action-border: var(--color-brand-black);
+    --color-scrim: rgb(0 0 0 / 0.25);
+    --flag-rgb: 0, 0, 0;
+    --flag-alpha: 0.08;
+  }
+
+  /* Fallback sem data-theme (JS desligado ou antes da VK-005): segue o sistema. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --color-background: var(--color-brand-black);
+      --color-surface: #141414;
+      --color-surface-raised: #1F1F1F;
+      --color-text-primary: var(--color-brand-white);
+      --color-text-secondary: #B3B3B3;
+      --color-text-accent: var(--color-brand-yellow);
+      --color-border: #333333;
+      --color-border-strong: #8A8A8A;
+      --color-primary-action: var(--color-brand-yellow);
+      --color-on-primary-action: var(--color-brand-black);
+      --color-focus-ring: var(--color-brand-yellow);
+      --color-accent-mark: var(--color-brand-yellow);
+      --color-highlight-mark: transparent;
+      --color-primary-action-hover-bg: var(--color-brand-white);
+      --color-primary-action-hover-fg: var(--color-brand-black);
+      --color-primary-action-border: transparent;
+      --color-scrim: rgb(0 0 0 / 0.55);
+      --flag-rgb: 255, 255, 255;
+      --flag-alpha: 0.10;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      color-scheme: light;
+      --color-background: var(--color-brand-white);
+      --color-surface: #F5F5F5;
+      --color-surface-raised: var(--color-brand-white);
+      --color-text-primary: var(--color-brand-black);
+      --color-text-secondary: #4D4D4D;
+      --color-text-accent: var(--color-brand-black);
+      --color-border: #D9D9D9;
+      --color-border-strong: #6B6B6B;
+      --color-primary-action: var(--color-brand-yellow);
+      --color-on-primary-action: var(--color-brand-black);
+      --color-focus-ring: var(--color-brand-black);
+      --color-accent-mark: var(--color-brand-black);
+      --color-highlight-mark: var(--color-brand-yellow);
+      --color-primary-action-hover-bg: var(--color-brand-black);
+      --color-primary-action-hover-fg: var(--color-brand-yellow);
+      --color-primary-action-border: var(--color-brand-black);
+      --color-scrim: rgb(0 0 0 / 0.25);
+      --flag-rgb: 0, 0, 0;
+      --flag-alpha: 0.08;
+    }
+  }
+}

@@ -42,8 +42,10 @@ Requer Node 22 ou mais recente e o Google Chrome instalado (outro caminho: vari�
 |---|---|
 | `npm test` | Testes unitários (`node --test`, em `tests/unit/`) |
 | `npm run e2e` | Testes no Chrome headless via DevTools Protocol (`tests/e2e/`), com servidor só em 127.0.0.1 |
-| `npm run contrast` | Contraste WCAG de todos os pares de tokens nos dois temas |
+| `npm run contrast` | Contraste WCAG dos pares de `tests/contrast-pairs.json` nos dois temas, com os valores lidos de `assets/css/variables.css` |
 | `npm run diagram -- <arquivo.excalidraw>` | Exporta o diagrama em PNG ao lado do arquivo (ex.: `npm run diagram -- docs/excalidraw/VK-002.excalidraw`) |
+
+`npm run e2e` inclui `tests/e2e/fonts.test.mjs`, que exige as fontes em `assets/fonts/` (`goldman-700.woff2` e `rajdhani-{500,600,700}.woff2`).
 
 No Claude Code, `npm run e2e` e `npm run diagram` rodam fora do sandbox (`sandbox.excludedCommands`), porque o Chrome não inicia dentro dele no macOS (ver `docs/SECURITY_MODEL.md` §3).
 

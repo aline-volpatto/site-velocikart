@@ -25,9 +25,9 @@ Não escreva código, não instale nada, não crie issues/branches/PRs, não con
 - Antes de cada issue, apresente um plano específico e aguarde autorização.
 - Uma issue gera um PR.
 - Cada PR pode ter no máximo cinco commits.
-- Ordem lógica estrita: issue/PR planejado 1, depois 2, depois 3 etc.
+- Ordem por ondas (aprovada em 02/12/2026): issues de uma mesma onda podem ser feitas em paralelo, cada uma com seu PR a partir da `main` atualizada e tocando só os próprios arquivos e regiões marcadas do HTML; uma onda só começa depois do merge das issues de que depende. Ondas e dependências: `docs/PLANEJAMENTO.md` (Revisão 2). Nunca empilhar PRs (base sempre `main`).
 - A numeração real do GitHub é atribuída pelo GitHub; nunca tente forçá-la. Mantenha um identificador interno de sequência (`VK-001`, `VK-002`...) e registre o número real do PR.
-- Não inicie issue dependente antes da aprovação da entrega anterior.
+- Não inicie issue dependente antes do merge das issues de que ela depende.
 - Ao terminar implementação, disponibilize a aplicação local para validação humana. Só abra PR depois dessa validação.
 - QA e Security revisam de forma independente após a preparação do PR.
 - Não faça merge sob nenhuma circunstância.
@@ -136,7 +136,7 @@ A rede do sandbox permite somente hosts do GitHub (`.claude/settings.json`). Den
 
 ## Status obrigatório
 
-Manter `PROJECT_STATUS.md` atualizado com:
+Cada PR registra o próprio andamento em `docs/status/VK-XXX.md` (evita conflito entre PRs paralelos). O Tech Lead consolida `PROJECT_STATUS.md` uma vez por onda, com:
 - sequência interna e estado das issues;
 - issue atual e autorização recebida;
 - branches e PRs;
