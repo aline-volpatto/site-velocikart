@@ -58,9 +58,23 @@ export function initNav(root = document) {
     }
   });
 
+  // Link do menu com o foco, guardado até o foco ir para outro lugar, um
+  // destino ser escolhido ou haver um clique. Quando o link some (painel
+  // fechado ao cruzar o breakpoint), o navegador pode tirar o foco dele antes
+  // do evento "change" da media query; este registro cobre esse caso (VK-021).
+  let menuFocus = null;
+  root.addEventListener('focusin', (event) => {
+    menuFocus = menu.contains(event.target) ? event.target : null;
+  });
+  root.addEventListener('pointerdown', () => {
+    menuFocus = null;
+  });
+
   // Fecha ao escolher um destino ou quando o foco sai do menu (Tab para fora).
   menu.addEventListener('click', (event) => {
-    if (event.target.closest('a')) setOpen(false);
+    if (!event.target.closest('a')) return;
+    menuFocus = null;
+    setOpen(false);
   });
   nav.addEventListener('focusout', (event) => {
     if (isOpen() && event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
@@ -88,9 +102,15 @@ export function initNav(root = document) {
   placeTheme();
 
   // No desktop o menu sempre aparece; ao cruzar o breakpoint, volta ao estado fechado.
+  // Abaixo de 1024px os links ficam no painel fechado: o foco que estava num
+  // deles cairia no <body>. Ele vai para o botão Menu, que abre esse painel (VK-021).
   desktop.addEventListener('change', () => {
+    const active = root.activeElement;
+    const lost = !active || active === root.body;
+    const focusInMenu = menu.contains(active) || (lost && menuFocus !== null);
     setOpen(false);
     placeTheme();
+    if (focusInMenu && !desktop.matches) toggle.focus({ preventScroll: true });
   });
 
   // ---------- Seção ativa ----------
