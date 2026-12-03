@@ -221,20 +221,23 @@ test('mobile 360: menu fechado, abre completo, Esc fecha e devolve o foco ao bot
 
 test('menu mobile: o foco saindo do menu por Tab fecha o painel', async () => {
   await open(360, 740);
-  // As seções ainda não têm conteúdo focável: um link de teste depois do header.
-  await page.evaluate(`(() => {
-    const link = document.createElement('a');
-    link.href = '#pista';
-    link.className = 'probe';
-    link.textContent = 'depois do header';
-    document.querySelector('main').prepend(link);
-    document.querySelector('.site-header__menu-toggle').focus();
-    return true;
-  })()`);
+  await page.evaluate(`document.querySelector('.site-header__menu-toggle').focus()`);
   await press('Enter');
   for (let i = 0; i < LABELS.length + 1; i += 1) await press('Tab');
-  assert.equal(await focused(), 'probe|#pista');
-  assert.equal(await page.evaluate(`document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded')`), 'false');
+  // O foco vai para o 1º focável depois do nav, seja ele qual for (hoje, o seletor de
+  // tema da VK-005), e o painel fecha.
+  const s = await json(`(() => {
+    const nav = document.querySelector('.site-header__nav');
+    const focusables = [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.disabled && el.getClientRects().length > 0);
+    const next = focusables.find((el) => !nav.contains(el) && (nav.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return {
+      isNext: document.activeElement === next,
+      expanded: document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded'),
+      menuDisplay: getComputedStyle(document.getElementById('menu-principal')).display,
+    };
+  })()`);
+  assert.deepEqual(s, { isNext: true, expanded: 'false', menuDisplay: 'none' });
 });
 
 // Painel aberto nos dois temas: fundo opaco e links nas cores dos tokens do tema.

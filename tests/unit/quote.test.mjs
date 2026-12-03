@@ -123,7 +123,17 @@ test('nenhum JS de assets/js usa sink de HTML (innerHTML, outerHTML, insertAdjac
   const files = readdirSync(dir).filter((name) => name.endsWith('.js'));
   assert.ok(files.includes('form.js') && files.includes('quote.js') && files.includes('validators.js'));
   const SINKS = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write(?:ln)?|createContextualFragment|DOMParser|srcdoc)\b|\beval\s*\(|new\s+Function\s*\(/;
-  const offenders = files.filter((name) => SINKS.test(readFileSync(join(dir, name), 'utf8')));
+  // Comentários que começam a linha não contam ("não usa innerHTML" é documentação).
+  // Só esses: um // ou /* dentro de string ou no fim da linha nunca esconde código.
+  const strip = (source) => source
+    .replace(/^\s*\/\*[\s\S]*?\*\//gm, '')
+    .replace(/^\s*\/\/.*$/gm, '');
+  // Controles: sink com comentário no fim da linha ou depois de string com // continua visível.
+  assert.match(strip('x.innerHTML = y; // c'), SINKS);
+  assert.match(strip("const p = 'a//b'; el.innerHTML = x;"), SINKS);
+  assert.match(strip("const p = '/*'; el.innerHTML = x; '*/';"), SINKS);
+  assert.doesNotMatch(strip('// Não usa innerHTML.\n/* nem innerHTML */'), SINKS);
+  const offenders = files.filter((name) => SINKS.test(strip(readFileSync(join(dir, name), 'utf8'))));
   assert.deepEqual(offenders, []);
 });
 

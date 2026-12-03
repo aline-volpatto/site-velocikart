@@ -199,7 +199,7 @@ for (const width of WIDTHS) {
         }),
       };
     })()`);
-    assert.equal(c.text, 'Desenvolvido por Aline Volpatto');
+    assert.equal(c.text, '© 2026 Aline Volpatto · Desenvolvido por Aline Volpatto');
     assert.ok(c.right <= c.clientWidth + 0.5, `crédito estoura: ${c.right}`);
     assert.equal(c.icons.length, 2);
     for (const icon of c.icons) {
