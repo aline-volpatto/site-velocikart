@@ -102,6 +102,7 @@ test('parseAlpha lê --flag-alpha entre 0 e 1', () => {
   assert.equal(parseAlpha(''), 0);
   assert.equal(parseAlpha('x'), 0);
   assert.equal(parseAlpha('3'), 1);
+  assert.equal(parseAlpha('0.5abc'), 0);
 });
 
 test('backingSize multiplica pelo DPR e arredonda', () => {
@@ -109,6 +110,7 @@ test('backingSize multiplica pelo DPR e arredonda', () => {
   assert.deepEqual(backingSize(512, 380, 2), { width: 1024, height: 760 });
   assert.deepEqual(backingSize(100.5, 33.3, 1.5), { width: 151, height: 50 });
   assert.deepEqual(backingSize(10, 10, 0), { width: 10, height: 10 });
+  assert.deepEqual(backingSize(512, 380, 8), { width: 1024, height: 760 }, 'DPR limitado a 2');
 });
 
 test('flagState: reduced-motion → static; fora da tela ou aba oculta → paused', () => {

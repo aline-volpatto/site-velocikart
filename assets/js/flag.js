@@ -56,15 +56,19 @@ export function toCanvasColor([r, g, b], alpha = 1) {
   return `#${[r, g, b, a].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** Opacidade base do token --flag-alpha (0 a 1); 0 se inválida. */
+/** Opacidade base do token --flag-alpha (0 a 1); 0 se inválida (valor inteiro tem de ser numérico). */
 export function parseAlpha(value) {
-  const alpha = Number.parseFloat(value);
+  const text = String(value ?? '').trim();
+  const alpha = text === '' ? Number.NaN : Number(text);
   return Number.isFinite(alpha) ? Math.min(1, Math.max(0, alpha)) : 0;
 }
 
-/** Tamanho do buffer do canvas em pixels do dispositivo. */
+/** Densidade máxima do buffer: acima de 2× não há ganho visível e o custo de memória/GPU cresce. */
+export const MAX_DPR = 2;
+
+/** Tamanho do buffer do canvas em pixels do dispositivo (DPR limitado a MAX_DPR). */
 export function backingSize(cssWidth, cssHeight, dpr) {
-  const ratio = dpr > 0 ? dpr : 1;
+  const ratio = Math.min(dpr > 0 ? dpr : 1, MAX_DPR);
   return { width: Math.round(cssWidth * ratio), height: Math.round(cssHeight * ratio) };
 }
 
@@ -217,7 +221,6 @@ export function initFlag(canvas, win = window) {
   colorScheme.addEventListener('change', onColorChange);
   reducedMotion.addEventListener('change', update);
   doc.addEventListener('visibilitychange', update);
-  win.addEventListener('resize', onResize);
 
   return () => {
     stopLoop();
@@ -227,7 +230,6 @@ export function initFlag(canvas, win = window) {
     colorScheme.removeEventListener('change', onColorChange);
     reducedMotion.removeEventListener('change', update);
     doc.removeEventListener('visibilitychange', update);
-    win.removeEventListener('resize', onResize);
     dprQuery?.removeEventListener('change', onDprChange);
   };
 }
