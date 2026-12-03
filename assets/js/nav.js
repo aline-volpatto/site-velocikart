@@ -69,8 +69,29 @@ export function initNav(root = document) {
     if (isOpen() && !nav.contains(event.target)) setOpen(false);
   });
 
+  // ---------- Ordem do header (VK-014) ----------
+  // A grade mostra marca │ links │ tema no desktop e marca │ tema │ Menu abaixo de
+  // 1024px (layout.css). O HTML segue a ordem do desktop; abaixo de 1024px o
+  // seletor de tema passa para antes do nav, para o Tab seguir a ordem visual.
+  // O visual não muda: cada filho do header tem a sua área nomeada na grade.
+  const desktop = view.matchMedia(DESKTOP);
+  const theme = header && [...header.children].find((el) => el.matches('.site-header__theme'));
+  const placeTheme = () => {
+    if (!theme) return;
+    const themeFirst = Boolean(nav.compareDocumentPosition(theme) & view.Node.DOCUMENT_POSITION_PRECEDING);
+    if (themeFirst === !desktop.matches) return;
+    const focused = theme.contains(root.activeElement) ? root.activeElement : null;
+    if (desktop.matches) nav.after(theme);
+    else nav.before(theme);
+    focused?.focus({ preventScroll: true });
+  };
+  placeTheme();
+
   // No desktop o menu sempre aparece; ao cruzar o breakpoint, volta ao estado fechado.
-  view.matchMedia(DESKTOP).addEventListener('change', () => setOpen(false));
+  desktop.addEventListener('change', () => {
+    setOpen(false);
+    placeTheme();
+  });
 
   // ---------- Seção ativa ----------
   const links = [...menu.querySelectorAll('a[href^="#"]')];

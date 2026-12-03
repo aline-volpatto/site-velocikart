@@ -30,8 +30,9 @@ const PAGES = {
     'VK-013 reviews',
     'VK-007 footer',
   ],
-  'privacidade.html': [...HEAD_REGIONS, 'VK-014 body'],
-  '404.html': [...HEAD_REGIONS, 'VK-014 body'],
+  // VK-014: header e footer replicados do index.html (TECHNICAL_SPEC §13.3).
+  'privacidade.html': [...HEAD_REGIONS, 'VK-006 header:brand-nav', 'VK-005 header:theme-toggle', 'VK-014 body', 'VK-007 footer'],
+  '404.html': [...HEAD_REGIONS, 'VK-006 header:brand-nav', 'VK-005 header:theme-toggle', 'VK-014 body', 'VK-007 footer'],
 };
 
 const SECTION_IDS = ['inicio', 'pista', 'baterias', 'lanchonete', 'empresas', 'avaliacoes'];
