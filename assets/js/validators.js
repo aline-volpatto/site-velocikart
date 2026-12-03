@@ -5,14 +5,16 @@
 // { ok: false, error } com a mensagem sem o prefixo "Erro:" (o form.js o
 // acrescenta). Tamanhos contam unidades UTF-16, como o atributo maxlength.
 
+import { MAX_PILOTS_PER_HEAT } from './business.js';
+
 export const LIMITS = Object.freeze({
   nameMin: 2,
   nameMax: 80,
   companyMax: 80,
   phoneInputMax: 20,
-  // Capacidade confirmada pela responsável (03/12/2026): até 8 pilotos por bateria.
+  // Capacidade da bateria: fonte única em business.js (MAX_PILOTS_PER_HEAT).
   pilotsMin: 1,
-  pilotsMax: 8,
+  pilotsMax: MAX_PILOTS_PER_HEAT,
   messageMax: 500,
 });
 

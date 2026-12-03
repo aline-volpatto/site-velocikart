@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as heats from '../../assets/js/heats.js';
-import { DEFAULT_WHATSAPP_MESSAGE } from '../../assets/js/business.js';
+import { DEFAULT_WHATSAPP_MESSAGE, MAX_PILOTS_PER_HEAT } from '../../assets/js/business.js';
+import { LIMITS } from '../../assets/js/validators.js';
 import { buildWhatsAppLink } from '../../assets/js/whatsapp.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -27,6 +28,24 @@ test('heats.js só exporta os dados confirmados (15 min, R$ 85,00 por piloto, 8 
   assert.deepEqual(heats.HEATS, [{ minutes: 15, pricePerPilot: 'R$ 85,00' }]);
   assert.equal(heats.MAX_PILOTS_PER_HEAT, 8);
   assert.ok(Object.isFrozen(heats.HEATS) && Object.isFrozen(heats.HEATS[0]));
+});
+
+// VK-020: o limite de pilotos por bateria tem uma fonte única, business.js.
+// heats.js e validators.js importam de lá; nenhum dos dois escreve o 8.
+const codeOf = (file) => readFileSync(`${root}assets/js/${file}`, 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/^\s*\/\/.*$/gm, '');
+
+test('limite de 8 pilotos: fonte única em business.js, usada por heats.js e LIMITS', () => {
+  assert.equal(MAX_PILOTS_PER_HEAT, 8);
+  assert.equal(heats.MAX_PILOTS_PER_HEAT, MAX_PILOTS_PER_HEAT);
+  assert.equal(LIMITS.pilotsMax, MAX_PILOTS_PER_HEAT);
+  assert.match(codeOf('business.js'), /^export const MAX_PILOTS_PER_HEAT = 8;$/m);
+  for (const file of ['heats.js', 'validators.js']) {
+    const code = codeOf(file);
+    assert.match(code, /^import \{[^}]*\bMAX_PILOTS_PER_HEAT\b[^}]*\} from '\.\/business\.js';$/m, `${file} não importa de business.js`);
+    assert.doesNotMatch(code, /(?<![\w\\])8(?![\w])/, `${file} escreve o número 8`);
+  }
 });
 
 test('o HTML mostra exatamente os dados de heats.js, um item por bateria', () => {
