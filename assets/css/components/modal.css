@@ -1,6 +1,46 @@
 /*
- * Modal de confirmação do WhatsApp.
- * Dono: VK-012. Arquivo reservado; o componente entra na issue indicada.
+ * Modal de confirmação do WhatsApp (<dialog> nativo aberto com showModal()).
+ * Dono: VK-012. Caixa da proposta v3: superfície elevada, borda fina, sombra e
+ * véu (--color-scrim) atrás. A sombra usa o mesmo token do véu, sem cor literal.
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
  */
+
+@layer components {
+  .modal {
+    width: min(340px, calc(100% - 2 * var(--space)));
+    max-width: 340px;
+    padding: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    box-shadow: 0 20px 50px var(--color-scrim);
+  }
+
+  .modal::backdrop {
+    background-color: var(--color-scrim);
+  }
+
+  .modal-title {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .modal-text {
+    margin: 0 0 var(--space-md);
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

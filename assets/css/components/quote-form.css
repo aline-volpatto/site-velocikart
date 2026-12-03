@@ -1,6 +1,206 @@
 /*
  * Formulário de orçamento para empresas.
- * Dono: VK-012. Arquivo reservado; o componente entra na issue indicada.
+ * Dono: VK-012. Campos e estados da proposta v3, ajustados ao DESIGN_SYSTEM.md §5:
+ * erro com ✕, "Erro:" e borda tracejada na cor do texto (sem vermelho);
+ * sucesso com ✓ implícito no "Pronto:" e borda sólida; foco no anel padrão.
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
  */
+
+@layer components {
+  /* Uma coluna no mobile; duas a partir de 768px, como na v3. */
+  .quote-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md) 18px;
+  }
+
+  .quote-field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .quote-label {
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .quote-label__optional {
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  /* 16px no mobile evita o zoom automático do iOS ao focar o campo. */
+  .quote-input {
+    width: 100%;
+    min-width: 0;
+    min-block-size: 44px;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-strong);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+
+  .quote-input::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+  }
+
+  .quote-input:focus {
+    border-bottom-color: var(--color-text-accent);
+  }
+
+  .quote-select {
+    background-color: var(--color-background);
+  }
+
+  .quote-textarea {
+    min-block-size: 56px;
+    resize: vertical;
+  }
+
+  /* Erro: DESIGN_SYSTEM.md §5 (borda tracejada de 2px na cor do texto). */
+  .quote-input[aria-invalid="true"] {
+    padding-bottom: 9px;
+    border-bottom: 2px dashed var(--color-text-primary);
+  }
+
+  .quote-error {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: baseline;
+    margin: 0;
+    color: var(--color-text-primary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  .quote-error__icon {
+    flex: none;
+    font-weight: 700;
+  }
+
+  /* Resumo de erros (role="alert"), só visível quando tem conteúdo. */
+  .quote-summary {
+    grid-column: 1 / -1;
+    padding: var(--space-sm) var(--space-md);
+    border: 2px dashed var(--color-text-primary);
+    border-radius: var(--radius);
+    color: var(--color-text-primary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+  }
+
+  .quote-summary:empty {
+    display: none;
+  }
+
+  .quote-summary__title {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: baseline;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .quote-summary__list {
+    margin: var(--space-2xs) 0 0;
+    padding-left: 1.25em;
+  }
+
+  /* Links em linha (o marcador acompanha a quebra); 1.6 × 15px = 24px por linha (WCAG 2.5.8). */
+  .quote-summary__list li {
+    line-height: 1.6;
+  }
+
+  .quote-summary__list a {
+    color: var(--color-text-primary);
+  }
+
+  .quote-note {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+
+  /* A região role="status" fica sempre renderizada (sem display: none), para o
+     leitor de tela anunciar o texto quando ele entra; vazia, não ocupa espaço.
+     Sucesso: borda sólida (amarela no Dark; preta com faixa amarela no Light). */
+  .quote-status:not(:empty) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 14px;
+    border-left: 3px solid var(--color-accent-mark);
+    background-color: var(--color-surface);
+    box-shadow: inset 3px 0 0 var(--color-highlight-mark);
+    color: var(--color-text-primary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+  }
+
+  /* Falha ao preparar a mensagem: mesmo padrão do erro (tracejado na cor do texto). */
+  .quote-form[data-state="error"] .quote-status:not(:empty) {
+    border-left-style: dashed;
+    border-left-color: var(--color-text-primary);
+    box-shadow: none;
+  }
+
+  .quote-form[data-state="success"] .quote-status::before {
+    content: "✓";
+    font-weight: 700;
+  }
+
+  .quote-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    align-items: center;
+  }
+
+  .quote-loading {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+  }
+
+  .quote-loading[hidden] {
+    display: none;
+  }
+
+  .quote-fallback {
+    margin: 0;
+  }
+
+  .quote-field--full {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 768px) {
+    .quote-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quote-input {
+      font-size: var(--font-size-body);
+    }
+  }
+}
