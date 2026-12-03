@@ -212,7 +212,7 @@ function initQuoteForm(form) {
   });
 
   input('data').min = todayInSaoPaulo(new Date());
-  // Uma fonte só para o limite (provisório) de pilotos: LIMITS.
+  // Limite de pilotos: LIMITS.pilotsMax (fonte única em business.js).
   input('pilotos').max = String(LIMITS.pilotsMax);
   fallback.hidden = true;
   form.hidden = false;

@@ -58,9 +58,23 @@ export function initNav(root = document) {
     }
   });
 
+  // Link do menu com o foco, guardado até o foco ir para outro lugar, um
+  // destino ser escolhido ou haver um clique. Quando o link some (painel
+  // fechado ao cruzar o breakpoint), o navegador pode tirar o foco dele antes
+  // do evento "change" da media query; este registro cobre esse caso (VK-021).
+  let menuFocus = null;
+  root.addEventListener('focusin', (event) => {
+    menuFocus = menu.contains(event.target) ? event.target : null;
+  });
+  root.addEventListener('pointerdown', () => {
+    menuFocus = null;
+  });
+
   // Fecha ao escolher um destino ou quando o foco sai do menu (Tab para fora).
   menu.addEventListener('click', (event) => {
-    if (event.target.closest('a')) setOpen(false);
+    if (!event.target.closest('a')) return;
+    menuFocus = null;
+    setOpen(false);
   });
   nav.addEventListener('focusout', (event) => {
     if (isOpen() && event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
@@ -87,10 +101,33 @@ export function initNav(root = document) {
   };
   placeTheme();
 
+  // Botão Menu com o foco, com o mesmo cuidado: no desktop ele some
+  // (display: none) e o navegador pode tirar o foco dele antes do "change".
+  let toggleFocus = false;
+  root.addEventListener('focusin', (event) => {
+    toggleFocus = event.target === toggle;
+  });
+  root.addEventListener('pointerdown', () => {
+    toggleFocus = false;
+  });
+
   // No desktop o menu sempre aparece; ao cruzar o breakpoint, volta ao estado fechado.
+  // O foco não pode cair no <body> quando o elemento focado some (VK-021):
+  // - abaixo de 1024px os links ficam no painel fechado: o foco vai para o botão Menu;
+  // - a partir de 1024px o botão some: o foco vai para o primeiro link visível.
   desktop.addEventListener('change', () => {
+    const active = root.activeElement;
+    const lost = !active || active === root.body;
+    const focusInMenu = menu.contains(active) || (lost && menuFocus !== null);
+    const focusOnToggle = active === toggle || (lost && toggleFocus);
     setOpen(false);
     placeTheme();
+    if (focusInMenu && !desktop.matches) {
+      toggle.focus({ preventScroll: true });
+    } else if (focusOnToggle && desktop.matches) {
+      const first = [...menu.querySelectorAll('a')].find((link) => link.getClientRects().length > 0);
+      first?.focus({ preventScroll: true });
+    }
   });
 
   // ---------- Seção ativa ----------
