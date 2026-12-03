@@ -88,12 +88,12 @@ O script usa só ferramentas nativas do macOS (`osascript -l JavaScript` com App
 |---|---|---|---|
 | `logo-40.png` / `logo-40@2x.png` | 43 × 40 / 86 × 80 | transparente | Header (v3: `.bar img`, 40 px de altura) |
 | `logo-54.png` / `logo-54@2x.png` | 57 × 54 / 114 × 108 | transparente | Footer (v3: `footer img`, 54 px de altura) |
-| `favicon-32.png` | 32 × 32 | branco | Favicon (logo a 94% da largura) |
-| `apple-touch-icon.png` | 180 × 180 | branco | Ícone do iOS (logo a 80%) |
-| `icon-192.png` / `icon-512.png` | 192 × 192 / 512 × 512 | branco | Manifest (logo a 80%) |
-| `og-image.png` | 1200 × 630 | branco | Open Graph; logo centralizado a 70% da altura, sem texto |
+| `favicon-32.png` | 32 × 32 | preto | Favicon (logo a 94% da largura) |
+| `apple-touch-icon.png` | 180 × 180 | preto | Ícone do iOS (logo a 80%) |
+| `icon-192.png` / `icon-512.png` | 192 × 192 / 512 × 512 | preto | Manifest (logo a 80%) |
+| `og-image.png` | 1200 × 630 | preto | Open Graph; logo centralizado a 70% da altura, sem texto |
 
-- Fundo dos ícones e da og-image: **branco** (`#FFFFFF`, cor oficial). O logo tem partes pretas e o branco não esconde nenhuma delas; a borda amarela fica contornada pela faixa preta interna. A medição no raster mestre mostrou que nenhum pixel preto encosta na área transparente (a borda amarela isola tudo), então o fundo preto também seria tecnicamente possível; **a decisão final é da responsável, no preview.** Amostra de comparação sem tocar `assets/img/`: `BACKGROUND=black OUT_DIR="$TMPDIR/amostra" bash scripts/brand-assets.sh` (não versionar).
+- Fundo dos ícones e da og-image: **preto** (`#000000`, cor oficial), por decisão da responsável em 03/12/2026. A borda externa amarela contorna o logo com contraste de 11:1 sobre o preto, e nenhuma parte se perde: a medição no raster mestre mostrou que nenhum pixel preto do desenho encosta na área transparente, porque a borda amarela isola tudo. A versão com fundo branco existe só como amostra, sem tocar `assets/img/`: `BACKGROUND=white OUT_DIR="$TMPDIR/amostra" bash scripts/brand-assets.sh` (não versionar).
 - O `<head>` com favicons, manifest e Open Graph entra na VK-015.
 - O @2x é exatamente o dobro do 1x; a largura continua a menos de 1 px da proporção do PDF.
 

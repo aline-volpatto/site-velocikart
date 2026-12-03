@@ -14,7 +14,8 @@ const PAGE = pdfPageSize(readFileSync(new URL('brand/velocikart-logo-oficial.pdf
 const RATIO = PAGE.width / PAGE.height;
 
 const BRAND_YELLOW = [253, 171, 1]; // #FDAB01 (DESIGN_SYSTEM.md §2)
-const WHITE = [255, 255, 255];
+// Fundo dos ícones e da og-image: preto (decisão da responsável, 03/12/2026).
+const BLACK = [0, 0, 0];
 
 const LOGOS = [
   { file: 'logo-40.png', height: 40, width: 43 },
@@ -73,8 +74,8 @@ test('peso razoável por arquivo', () => {
   }
 });
 
-// Cor cromática mais frequente entre os pixels opacos (ignora neutros:
-// preto do desenho, branco do fundo e cinzas de antisserrilhado).
+// Cor cromática mais frequente entre os pixels opacos (ignora neutros: o
+// preto do desenho e do fundo).
 function dominantChromatic({ pixels }) {
   const counts = new Map();
   for (let i = 0; i < pixels.length; i += 4) {
@@ -96,26 +97,34 @@ test('o amarelo dominante é o #FDAB01 oficial (± 2 por canal)', () => {
   }
 });
 
-// Pixels sem branco na mistura (B ≤ 3) são amarelo, preto ou mistura dos
-// dois; o verde nunca pode passar do oficial. Pega halo de filtros com
-// sobre-oscilação (Lanczos), que clareava o amarelo até G=193.
-test('a redução não cria amarelo mais claro que o oficial', () => {
+// O logo só tem amarelo e preto, e o fundo dos ícones é preto. Logo, todo
+// pixel opaco precisa ser t × #FDAB01 (0 ≤ t ≤ 1): B ≤ 2, G nunca acima do
+// oficial (+2) e G/R na razão 171/253 (± 3, folga de arredondamento; o
+// máximo medido é 2,42). Pega halo de filtros com sobre-oscilação
+// (Lanczos), que clareava o amarelo até G=193, e qualquer desvio de matiz.
+test('todo pixel opaco é mistura de #FDAB01 e preto, sem halo mais claro', () => {
+  const [yr, yg] = BRAND_YELLOW;
   for (const { file } of ALL) {
     const { pixels } = decodePng(img(file));
     for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i + 3] !== 255 || pixels[i + 2] > 3) continue;
-      assert.ok(pixels[i + 1] <= BRAND_YELLOW[1] + 2, `${file}: pixel ${[...pixels.subarray(i, i + 3)]}`);
+      const [r, g, b, a] = pixels.subarray(i, i + 4);
+      if (a !== 255) continue;
+      const where = `${file}: pixel ${[r, g, b]}`;
+      assert.ok(b <= 2, `${where} (azul)`);
+      assert.ok(g <= yg + 2, `${where} (amarelo mais claro que o oficial)`);
+      assert.ok(Math.abs(g - (r * yg) / yr) <= 3, `${where} (fora da mistura amarelo/preto)`);
     }
   }
 });
 
-// Caixa dos pixels que não são o fundo branco.
+// Caixa dos pixels que não são o fundo preto. O logo tem partes pretas
+// internas, mas a borda externa é amarela, então a caixa é a do logo.
 function contentBox({ width, height, pixels }) {
   let x0 = width, y0 = height, x1 = -1, y1 = -1;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
-      if (pixels[i] === 255 && pixels[i + 1] === 255 && pixels[i + 2] === 255) continue;
+      if (pixels[i] === 0 && pixels[i + 1] === 0 && pixels[i + 2] === 0) continue;
       x0 = Math.min(x0, x); x1 = Math.max(x1, x);
       y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
@@ -123,14 +132,20 @@ function contentBox({ width, height, pixels }) {
   return { w: x1 - x0 + 1, h: y1 - y0 + 1, left: x0, right: width - 1 - x1, top: y0, bottom: height - 1 - y1 };
 }
 
-test('ícones e og-image: fundo branco opaco e logo inteiro, sem tocar as bordas', () => {
+test('ícones e og-image: fundo preto opaco e logo inteiro, sem tocar as bordas', () => {
   for (const { file } of BACKGROUND_ASSETS) {
     const decoded = decodePng(img(file));
-    const { pixels } = decoded;
+    const { width, height, pixels } = decoded;
     for (let i = 0; i < pixels.length; i += 4) assert.equal(pixels[i + 3], 255, `${file}: pixel transparente`);
+    const px = (x, y) => [...pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)];
+    for (let x = 0; x < width; x++) {
+      for (const y of [0, height - 1]) assert.deepEqual(px(x, y), BLACK, `${file}: borda (${x},${y}) não é preta`);
+    }
+    for (let y = 0; y < height; y++) {
+      for (const x of [0, width - 1]) assert.deepEqual(px(x, y), BLACK, `${file}: borda (${x},${y}) não é preta`);
+    }
     const box = contentBox(decoded);
     for (const side of ['left', 'right', 'top', 'bottom']) assert.ok(box[side] >= 1, `${file}: logo encosta em ${side}`);
-    assert.deepEqual([...pixels.subarray(0, 3)], WHITE, `${file}: fundo não é branco`);
   }
 });
 

@@ -12,14 +12,15 @@
 #
 # Uso: bash scripts/brand-assets.sh
 # Variáveis opcionais (só para comparação; não versionar o resultado):
-#   BACKGROUND=white|black  fundo dos ícones e da og-image (padrão: white)
+#   BACKGROUND=black|white  fundo dos ícones e da og-image (padrão: black;
+#                           white só como amostra de comparação)
 #   OUT_DIR=<pasta>         destino (padrão: assets/img do repositório)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PDF="$ROOT/brand/velocikart-logo-oficial.pdf"
 OUT="${OUT_DIR:-$ROOT/assets/img}"
-BACKGROUND="${BACKGROUND:-white}"
+BACKGROUND="${BACKGROUND:-black}"
 FILES=(
   logo-40.png logo-40@2x.png logo-54.png logo-54@2x.png
   favicon-32.png apple-touch-icon.png icon-192.png icon-512.png
@@ -33,7 +34,7 @@ for tool in osascript node; do
   command -v "$tool" >/dev/null || fail "'$tool' não encontrado."
 done
 [[ -f "$PDF" ]] || fail "PDF oficial ausente: $PDF"
-case "$BACKGROUND" in white | black) ;; *) fail "BACKGROUND inválido: $BACKGROUND (use white ou black)." ;; esac
+case "$BACKGROUND" in white | black) ;; *) fail "BACKGROUND inválido: $BACKGROUND (use black ou white)." ;; esac
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/brand-assets.XXXXXX")"
 trap 'rm -f "$WORK"/*.png; rmdir "$WORK" 2>/dev/null || true' EXIT
@@ -52,6 +53,6 @@ mkdir -p "$OUT"
 for f in "${FILES[@]}"; do mv -f "$WORK/$f" "$OUT/$f"; done
 
 echo "brand-assets: ${#FILES[@]} arquivos em $OUT (fundo $BACKGROUND, sem metadados)."
-if [[ "$BACKGROUND" != "white" && -z "${OUT_DIR:-}" ]]; then
+if [[ "$BACKGROUND" != "black" && -z "${OUT_DIR:-}" ]]; then
   echo "brand-assets: atenção, amostra com fundo $BACKGROUND em assets/img; não versionar (git restore assets/img)." >&2
 fi

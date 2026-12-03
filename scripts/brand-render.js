@@ -4,7 +4,7 @@
 // Uso: osascript -l JavaScript brand-render.js <pdf> <saída> <largura-pt> <altura-pt> <fundo>
 //   <largura-pt> <altura-pt>: tamanho exato da página, medido por
 //   scripts/pdf-box.mjs (implementação única, também usada nos testes).
-//   <fundo>: white | black (fundo dos ícones e da og-image).
+//   <fundo>: black | white (fundo dos ícones e da og-image; padrão black).
 //
 // Regra de segurança: este script só usa AppKit/Foundation em processo.
 // NÃO usar Application(), doShellScript nem NSTask: ele roda dentro do
@@ -26,9 +26,11 @@ const MASTER_HEIGHT = 4096;
 const INTERPOLATION = 2; // NSImageInterpolationLow (bilinear)
 const PNG = 4; // NSBitmapImageFileTypePNG
 
-// Fundo dos ícones e da og-image (DESIGN_SYSTEM.md §6). O padrão é o branco;
-// o preto existe só para comparação (BACKGROUND=black no brand-assets.sh).
-const BACKGROUNDS = { white: [1, 1, 1], black: [0, 0, 0] };
+// Fundo dos ícones e da og-image (DESIGN_SYSTEM.md §6): preto, por decisão
+// da responsável em 03/12/2026 (a borda externa amarela contorna o logo com
+// 11:1). O branco existe só para amostra (BACKGROUND=white no brand-assets.sh).
+const DEFAULT_BACKGROUND = 'black';
+const BACKGROUNDS = { black: [0, 0, 0], white: [1, 1, 1] };
 
 // Logos: altura nominal; o @2x é exatamente o dobro do 1x (`scale: 2`).
 // Ícones e og-image: `fill` é a fração do lado do quadrado (ou da altura da
@@ -96,12 +98,12 @@ function writePng(rep, path) {
 }
 
 function run(argv) {
-  const [pdfPath, outDir, widthArg, heightArg, backgroundName] = argv;
+  const [pdfPath, outDir, widthArg, heightArg, backgroundName = DEFAULT_BACKGROUND] = argv;
   const pageW = Number(widthArg);
   const pageH = Number(heightArg);
   if (!(pageW > 0 && pageH > 0)) throw new Error(`Tamanho de página inválido: ${widthArg} × ${heightArg}`);
   const background = BACKGROUNDS[backgroundName];
-  if (!background) throw new Error(`Fundo inválido: ${backgroundName} (use white ou black)`);
+  if (!background) throw new Error(`Fundo inválido: ${backgroundName} (use black ou white)`);
 
   const pdf = $.NSPDFImageRep.imageRepWithData($.NSData.dataWithContentsOfFile(pdfPath));
   if (!pdf || pdf.isNil()) throw new Error(`PDF ilegível: ${pdfPath}`);
