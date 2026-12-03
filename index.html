@@ -40,6 +40,26 @@
 <body class="site-body">
   <header class="site-header">
     <!-- @region VK-006 header:brand-nav:start -->
+    <a class="site-header__skip" href="#conteudo">Pular para o conteúdo</a>
+    <a class="site-header__brand" href="#inicio">
+      <img class="site-header__logo" src="assets/img/logo-40.png" srcset="assets/img/logo-40.png 1x, assets/img/logo-40@2x.png 2x" width="43" height="40" alt="Velocikart — página inicial">
+    </a>
+    <nav class="site-header__nav" aria-label="Principal">
+      <button class="site-header__menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" hidden>
+        <span class="site-header__menu-icon" aria-hidden="true"></span>
+        Menu
+      </button>
+      <ul class="site-header__menu" id="menu-principal">
+        <li><a class="site-header__link" href="#inicio" aria-current="true">Início</a></li>
+        <li><a class="site-header__link" href="#pista">Pista</a></li>
+        <li><a class="site-header__link" href="#baterias">Baterias</a></li>
+        <li><a class="site-header__link" href="#lanchonete">Lanchonete</a></li>
+        <li><a class="site-header__link" href="#empresas">Empresas</a></li>
+        <!-- Oculto enquanto #avaliacoes estiver oculta (TECHNICAL_SPEC §13.2); o nav.js sincroniza. -->
+        <li hidden><a class="site-header__link" href="#avaliacoes">Avaliações</a></li>
+      </ul>
+    </nav>
+    <script type="module" src="assets/js/nav.js"></script>
     <!-- @region VK-006 header:brand-nav:end -->
 
     <!-- @region VK-005 header:theme-toggle:start -->
