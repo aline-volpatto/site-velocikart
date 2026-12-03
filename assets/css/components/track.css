@@ -1,6 +1,45 @@
 /*
  * Seção A pista.
- * Dono: VK-009. Arquivo reservado; o componente entra na issue indicada.
- * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
- * e tudo dentro de @layer components.
+ * Dono: VK-009. Regras: seletores só com prefixo de classe do componente (.track-),
+ * só tokens (nenhum HEX) e tudo dentro de @layer components.
+ *
+ * Hoje a seção usa só os primitivos (.section, .eyebrow, .section-title, .lead)
+ * e não precisa de regra própria.
+ *
+ * Padrão de estatísticas da v3 (propostas/proposta-temas.html, ".stats"/".stat"),
+ * DESATIVADO: a extensão da pista, o número de karts e a potência aguardam
+ * confirmação da proprietária. Só ativar quando houver dados confirmados em
+ * assets/js/business.js, com markup e teste na mesma issue. Referência:
+ *
+ *   @layer components {
+ *     .track-stats {
+ *       display: grid;
+ *       grid-template-columns: repeat(3, 1fr);   (3 colunas)
+ *     }
+ *     .track-stat {
+ *       padding: 4px 0 4px 16px;
+ *       border-left: 1px solid var(--color-border);
+ *     }
+ *     .track-stat:first-child {
+ *       border-left: 0;
+ *       padding-left: 0;
+ *     }
+ *     .track-stat__value {                       (número: Goldman 700, 28px)
+ *       display: block;
+ *       font-family: var(--font-display);
+ *       font-size: 28px;
+ *       font-weight: 700;
+ *     }
+ *     .track-stat__label {                       (rótulo: Rajdhani 500, 14px)
+ *       font-family: var(--font-sub);
+ *       font-size: 14px;
+ *       font-weight: 500;
+ *       color: var(--color-text-secondary);
+ *     }
+ *   }
+ *
+ * Markup previsto: <dl class="track-stats"> com um <div class="track-stat"> por item,
+ * contendo <dt class="track-stat__label"> e depois <dd class="track-stat__value">
+ * (ordem válida de <dl>; o número sobe visualmente com flex e order). Conferir em
+ * 360px se as 3 colunas cabem sem estouro ou se é preciso empilhar.
  */
