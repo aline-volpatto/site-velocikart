@@ -69,17 +69,24 @@ for (const path of PAGES) {
   });
 }
 
-test('sem data-theme, as cores seguem prefers-color-scheme', async () => {
+// Com a VK-005, o theme-init.js sempre aplica data-theme; o fallback sem o
+// atributo só vale com JS desligado, que é o cenário verificado aqui.
+test('sem data-theme (JS desligado), as cores seguem prefers-color-scheme', async () => {
   const background = 'getComputedStyle(document.body).backgroundColor';
-  await page.emulateMedia({ 'prefers-color-scheme': 'dark' });
-  await page.goto(`${server.url}/`);
-  assert.equal(await page.evaluate('document.documentElement.hasAttribute("data-theme")'), false);
-  assert.equal(await page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches'), true);
-  assert.equal(await page.evaluate(background), 'rgb(0, 0, 0)');
-  assert.equal(await page.evaluate('getComputedStyle(document.documentElement).colorScheme'), 'dark');
-  await page.emulateMedia({ 'prefers-color-scheme': 'light' });
-  assert.equal(await page.evaluate(background), 'rgb(255, 255, 255)');
-  assert.equal(await page.evaluate('getComputedStyle(document.documentElement).colorScheme'), 'light');
+  await page.send('Emulation.setScriptExecutionDisabled', { value: true });
+  try {
+    await page.emulateMedia({ 'prefers-color-scheme': 'dark' });
+    await page.goto(`${server.url}/`);
+    assert.equal(await page.evaluate('document.documentElement.hasAttribute("data-theme")'), false);
+    assert.equal(await page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches'), true);
+    assert.equal(await page.evaluate(background), 'rgb(0, 0, 0)');
+    assert.equal(await page.evaluate('getComputedStyle(document.documentElement).colorScheme'), 'dark');
+    await page.emulateMedia({ 'prefers-color-scheme': 'light' });
+    assert.equal(await page.evaluate(background), 'rgb(255, 255, 255)');
+    assert.equal(await page.evaluate('getComputedStyle(document.documentElement).colorScheme'), 'light');
+  } finally {
+    await page.send('Emulation.setScriptExecutionDisabled', { value: false });
+  }
 });
 
 test('data-theme no <html> tem prioridade sobre o sistema', async () => {
