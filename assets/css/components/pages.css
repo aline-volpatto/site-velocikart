@@ -1,6 +1,51 @@
 /*
  * Páginas de privacidade e 404.
- * Dono: VK-014. Arquivo reservado; o componente entra na issue indicada.
+ * Dono: VK-014. Mesma base da v3 (.section, títulos em Goldman); o texto longo
+ * do aviso usa --font-body (TECHNICAL_SPEC §13.3).
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
  */
+
+@layer components {
+  /* ---------- Aviso de privacidade ---------- */
+  .legal__title {
+    margin-block-end: var(--space-md);
+    overflow-wrap: break-word;
+  }
+
+  .legal__intro {
+    max-inline-size: 46ch;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-lead);
+    line-height: 1.4;
+  }
+
+  .legal__heading {
+    max-inline-size: 68ch;
+    margin-block: var(--space-xl) var(--space-sm);
+    font-size: var(--font-size-subtitle);
+  }
+
+  .legal__text {
+    max-inline-size: 68ch;
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--font-size-body);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .legal__text + .legal__text {
+    margin-block-start: var(--space-sm);
+  }
+
+  /* ---------- 404 ---------- */
+  .not-found__title {
+    overflow-wrap: break-word;
+  }
+
+  .not-found__action {
+    margin-block-start: var(--space-lg);
+  }
+}
