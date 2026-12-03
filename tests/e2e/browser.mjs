@@ -91,9 +91,26 @@ class Connection {
     ).finally(() => this.#listeners.delete(listener));
   }
 
+  // Assina eventos `method` da sessão indicada; devolve a função que cancela.
+  on(method, sessionId, listener) {
+    const wrapped = (message) => {
+      if (message.method === method && message.sessionId === sessionId) listener(message.params);
+    };
+    this.#listeners.add(wrapped);
+    return () => this.#listeners.delete(wrapped);
+  }
+
   failAll(error) {
     for (const { reject } of this.#pending.values()) reject(error);
     this.#pending.clear();
+  }
+}
+
+// Falha com mensagem clara quando o documento respondeu 4xx/5xx.
+// Status null/0 (about:blank, data:, navegador sem responseStatus) passa.
+export function assertHttpOk(url, status) {
+  if (typeof status === 'number' && status >= 400) {
+    throw new Error(`Falha ao abrir ${url}: HTTP ${status}`);
   }
 }
 
@@ -115,6 +132,27 @@ class Page {
       throw new Error(`Falha ao abrir ${url}: ${errorText}`);
     }
     await loaded;
+    // Status HTTP do documento (Navigation Timing). 4xx/5xx falham o goto,
+    // para um teste não passar em cima de uma página de erro.
+    const status = await this.evaluate('performance.getEntriesByType("navigation")[0]?.responseStatus ?? null');
+    assertHttpOk(url, status);
+  }
+
+  // Roda `source` em todo documento novo desta página, antes de qualquer script
+  // da página. Devolve o identificador para removeInitScript.
+  async addInitScript(source) {
+    const { identifier } = await this.send('Page.addScriptToEvaluateOnNewDocument', { source });
+    return identifier;
+  }
+
+  removeInitScript(identifier) {
+    return this.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  }
+
+  // Assina um evento do CDP desta página (ex.: 'Runtime.exceptionThrown').
+  // Devolve a função que cancela a assinatura.
+  on(method, listener) {
+    return this.connection.on(method, this.sessionId, listener);
   }
 
   async evaluate(expression) {
