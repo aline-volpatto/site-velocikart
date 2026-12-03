@@ -69,7 +69,87 @@
     <!-- @region VK-011 snack:end -->
 
     <!-- @region VK-012 quote:start -->
-    <section id="empresas"></section>
+    <section id="empresas" class="section quote" aria-labelledby="quote-title">
+      <p class="eyebrow">Empresas</p>
+      <h2 id="quote-title" class="section-title">Orçamento para empresas</h2>
+      <p class="lead">Conte o que você precisa e enviamos o orçamento pelo WhatsApp.</p>
+
+      <!-- Sem JavaScript, o formulário fica oculto e vale este link direto. -->
+      <p class="quote-fallback">
+        <a class="btn btn--primary" href="https://wa.me/5547997224651" target="_blank" rel="noopener noreferrer">Pedir orçamento pelo WhatsApp<span class="visually-hidden"> (abre em nova aba)</span></a>
+      </p>
+
+      <form class="quote-form" data-state="idle" novalidate hidden>
+        <div class="quote-summary" role="alert"></div>
+
+        <div class="quote-field">
+          <label class="quote-label" for="quote-nome">Nome</label>
+          <input class="quote-input" id="quote-nome" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Seu nome">
+          <p class="quote-error" id="quote-nome-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <div class="quote-field">
+          <label class="quote-label" for="quote-empresa">Empresa <span class="quote-label__optional">(opcional)</span></label>
+          <input class="quote-input" id="quote-empresa" name="empresa" type="text" autocomplete="organization" maxlength="80">
+          <p class="quote-error" id="quote-empresa-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <div class="quote-field">
+          <label class="quote-label" for="quote-whatsapp">WhatsApp</label>
+          <input class="quote-input" id="quote-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(47) 99999-9999">
+          <p class="quote-error" id="quote-whatsapp-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <div class="quote-field">
+          <label class="quote-label" for="quote-pilotos">Pilotos</label>
+          <input class="quote-input" id="quote-pilotos" name="pilotos" type="number" inputmode="numeric" autocomplete="off" required min="1" max="100" step="1" placeholder="Ex.: 12">
+          <p class="quote-error" id="quote-pilotos-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <div class="quote-field">
+          <label class="quote-label" for="quote-data">Data desejada <span class="quote-label__optional">(opcional)</span></label>
+          <input class="quote-input" id="quote-data" name="data" type="date" autocomplete="off">
+          <p class="quote-error" id="quote-data-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <div class="quote-field">
+          <label class="quote-label" for="quote-ocasiao">Ocasião</label>
+          <select class="quote-input quote-select" id="quote-ocasiao" name="ocasiao" autocomplete="off" required>
+            <option>Confraternização</option>
+            <option>Aniversário</option>
+            <option>Corporativo</option>
+            <option>Outro</option>
+          </select>
+          <p class="quote-error" id="quote-ocasiao-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <div class="quote-field quote-field--full">
+          <label class="quote-label" for="quote-mensagem">Mensagem <span class="quote-label__optional">(opcional)</span></label>
+          <textarea class="quote-input quote-textarea" id="quote-mensagem" name="mensagem" autocomplete="off" maxlength="500" rows="3" placeholder="Conte o que você precisa"></textarea>
+          <p class="quote-error" id="quote-mensagem-erro" hidden><span class="quote-error__icon" aria-hidden="true">✕</span><span class="quote-error__text"></span></p>
+        </div>
+
+        <p class="quote-note quote-field--full">Seus dados não ficam guardados no site. Eles só vão para o WhatsApp da Velocikart quando você toca em Abrir.</p>
+
+        <div class="quote-status quote-field--full" role="status"></div>
+
+        <div class="quote-actions quote-field--full">
+          <button class="btn btn--primary quote-submit" type="submit">Pedir orçamento</button>
+          <span class="quote-loading" hidden><span class="spinner" aria-hidden="true"></span>Preparando sua mensagem…</span>
+        </div>
+      </form>
+
+      <dialog class="modal" aria-labelledby="quote-modal-title" aria-describedby="quote-modal-text">
+        <h3 class="modal-title" id="quote-modal-title">Vamos para o WhatsApp?</h3>
+        <p class="modal-text" id="quote-modal-text">Sua mensagem já vai pronta.</p>
+        <div class="modal-actions">
+          <a class="btn btn--primary modal-open" target="_blank" rel="noopener noreferrer" autofocus>Abrir<span class="visually-hidden"> o WhatsApp em nova aba</span></a>
+          <button class="btn btn--ghost modal-back" type="button">Voltar</button>
+        </div>
+      </dialog>
+
+      <script type="module" src="assets/js/form.js"></script>
+    </section>
     <!-- @region VK-012 quote:end -->
 
     <!-- @region VK-013 reviews:start -->
