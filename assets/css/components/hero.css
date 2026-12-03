@@ -1,6 +1,96 @@
 /*
  * Hero com bandeira quadriculada ondulando.
- * Dono: VK-008. Arquivo reservado; o componente entra na issue indicada.
+ * Dono: VK-008. Proposta v3: min-height 380px, texto em até 52% da largura,
+ * canvas só na metade direita (assets/js/flag.js lê --flag-rgb e --flag-alpha).
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
  */
+
+@layer components {
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 380px;
+    padding-block: 48px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Atrás do texto, metade direita, sem receber clique. */
+  .hero__flag {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: -1;
+    width: 50%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .hero__text {
+    position: relative;
+    max-width: 100%;
+  }
+
+  .hero__kicker {
+    margin: 0 0 14px;
+    color: var(--color-text-accent);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  /* Tamanho fluido vem do h1 da base (clamp até 40px). */
+  .hero__title {
+    margin: 0 0 16px;
+  }
+
+  /* Dark: destaque em amarelo. Light: faixa amarela sob o texto
+     (--color-highlight-mark é transparente no Dark). */
+  .hero__title em {
+    font-style: normal;
+    color: var(--color-text-accent);
+    box-shadow: inset 0 -0.22em 0 var(--color-highlight-mark);
+  }
+
+  .hero__sub {
+    margin: 0 0 26px;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-subtitle);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero__icon {
+    flex: none;
+  }
+
+  .hero__hours {
+    margin: 22px 0 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+  }
+
+  .hero__hours b {
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+
+  @media (min-width: 768px) {
+    .hero__text {
+      max-width: 52%;
+    }
+  }
+}
