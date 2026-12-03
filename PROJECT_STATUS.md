@@ -1,8 +1,8 @@
 # Velocikart — Project Status
 
-**Última atualização:** 03/12/2026 — consolidação das ondas 0 e 1 e da VK-019 (feita na VK-020, onda 2)
-**Estado geral:** ondas 0 e 1 e a VK-019 estão na `main` (`4aaf8e3`, merge do PR [#30](https://github.com/aline-volpatto/site-velocikart/pull/30)). Onda 2 em andamento: VK-014 ([#31](https://github.com/aline-volpatto/site-velocikart/issues/31)) e VK-020 ([#32](https://github.com/aline-volpatto/site-velocikart/issues/32)), autorizadas em 03/12/2026. O site completo roda localmente com `sh scripts/preview.sh`; ainda não foi publicado.
-**Prazo:** estimativa original em `docs/PLANEJAMENTO.md` §9. Restam a onda 2, a onda 3 (VK-017) e a publicação (VK-018).
+**Última atualização:** 03/12/2026 — consolidação da onda 2 (feita na VK-017, onda 3)
+**Estado geral:** ondas 0, 1 e 2 estão na `main` (`70c8ff8`, merge do PR [#34](https://github.com/aline-volpatto/site-velocikart/pull/34)). Onda 3 em andamento: VK-017 ([#35](https://github.com/aline-volpatto/site-velocikart/issues/35)) e VK-021 ([#36](https://github.com/aline-volpatto/site-velocikart/issues/36)), autorizadas em 03/12/2026. O site completo roda localmente com `sh scripts/preview.sh`; ainda não foi publicado.
+**Prazo:** estimativa original em `docs/PLANEJAMENTO.md` §9. Restam a onda 3 (VK-017 e VK-021) e a publicação (VK-018).
 
 ## Decisões já tomadas
 - [x] Proposta visual apresentada e aprovada pela responsável; não reapresentar nem reiniciar a exploração visual. Implementar fielmente a proposta existente.
@@ -30,6 +30,7 @@
 | 03/12/2026 | Onda 1 na `main`: VK-005 a VK-013 e VK-015 (PRs [#19](https://github.com/aline-volpatto/site-velocikart/pull/19) a [#28](https://github.com/aline-volpatto/site-velocikart/pull/28)). Bateria, capacidade de pilotos e crédito confirmados pela responsável |
 | 03/12/2026 | VK-019 ([#30](https://github.com/aline-volpatto/site-velocikart/pull/30)): correções de integração da onda 1, copyright no footer e preview local sem cache |
 | 03/12/2026 | Hospedagem na Netlify decidida; onda 2 autorizada: VK-014 ([#31](https://github.com/aline-volpatto/site-velocikart/issues/31)) e VK-020 ([#32](https://github.com/aline-volpatto/site-velocikart/issues/32)) |
+| 03/12/2026 | Onda 2 na `main`: VK-020 ([#33](https://github.com/aline-volpatto/site-velocikart/pull/33)) e VK-014 ([#34](https://github.com/aline-volpatto/site-velocikart/pull/34)). Onda 3 autorizada: VK-017 ([#35](https://github.com/aline-volpatto/site-velocikart/issues/35)) e VK-021 ([#36](https://github.com/aline-volpatto/site-velocikart/issues/36)) |
 
 ## Governança
 - [x] Diagnóstico entregue (`docs/PLANEJAMENTO.md` §1)
@@ -59,23 +60,24 @@ Commits = commits do PR mergeado (máximo 5). Andamento detalhado de cada issue 
 | VK-013 | [#16](https://github.com/aline-volpatto/site-velocikart/issues/16) | Seção “Avaliações” (oculta sem link oficial) | 1 | ✅ na `main` (03/12) | [#25](https://github.com/aline-volpatto/site-velocikart/pull/25) | 4/5 |
 | VK-015 | [#17](https://github.com/aline-volpatto/site-velocikart/issues/17) | SEO completo com indexação desligada | 1 | ✅ na `main` (03/12) | [#28](https://github.com/aline-volpatto/site-velocikart/pull/28) | 4/5 |
 | VK-019 | [#29](https://github.com/aline-volpatto/site-velocikart/issues/29) | Correções de integração da onda 1 | 1 (fecho) | ✅ na `main` (03/12) | [#30](https://github.com/aline-volpatto/site-velocikart/pull/30) | 5/5 |
-| VK-014 | [#31](https://github.com/aline-volpatto/site-velocikart/issues/31) | Privacidade, 404 e ordem do header no celular | 2 | **em andamento** (autorizada 03/12) | pendente | pendente |
-| VK-020 | [#32](https://github.com/aline-volpatto/site-velocikart/issues/32) | Consolidação da onda 1 e fonte única do limite de pilotos | 2 | **em andamento** (autorizada 03/12) | pendente | pendente |
+| VK-014 | [#31](https://github.com/aline-volpatto/site-velocikart/issues/31) | Privacidade, 404 e ordem do header no celular | 2 | ✅ na `main` (03/12) | [#34](https://github.com/aline-volpatto/site-velocikart/pull/34) | 5/5 |
+| VK-020 | [#32](https://github.com/aline-volpatto/site-velocikart/issues/32) | Consolidação da onda 1 e fonte única do limite de pilotos | 2 | ✅ na `main` (03/12) | [#33](https://github.com/aline-volpatto/site-velocikart/pull/33) | 4/5 |
 | VK-016 | — | Pesquisa de domínio (relatório) | — | **cancelada**: a responsável fará | — | — |
-| VK-017 | — | Auditoria final e hardening | 3 | planejada | — | — |
+| VK-017 | [#35](https://github.com/aline-volpatto/site-velocikart/issues/35) | Proteção para a publicação na Netlify (headers, 404, testes) | 3 | **em andamento** (autorizada 03/12) | pendente | pendente |
+| VK-021 | [#36](https://github.com/aline-volpatto/site-velocikart/issues/36) | Auditoria de acessibilidade e desempenho | 3 | **em andamento** (autorizada 03/12) | pendente | pendente |
 | VK-018 | — | Publicação na Netlify (indexação desligada) | depois da 3 | planejada; exige autorização específica | — | — |
 
-**Onda atual:** 2 — VK-014 ([#31](https://github.com/aline-volpatto/site-velocikart/issues/31)) e VK-020 ([#32](https://github.com/aline-volpatto/site-velocikart/issues/32)), em paralelo, autorizadas pela responsável em 03/12/2026. Base das duas: `main` = `4aaf8e3`.
+**Onda atual:** 3 — VK-017 ([#35](https://github.com/aline-volpatto/site-velocikart/issues/35)) e VK-021 ([#36](https://github.com/aline-volpatto/site-velocikart/issues/36)), em paralelo, sem arquivos em comum, autorizadas pela responsável em 03/12/2026. Base das duas: `main` = `70c8ff8`.
 **Repositório:** https://github.com/aline-volpatto/site-velocikart (público). Proteção da `main` confirmada (PR obrigatório).
-**Branches da onda 2:** `feature/VK-020-consolidacao`; a da VK-014 fica registrada no PR dela. PRs da onda 2: pendentes.
+**Branches da onda 3:** `feature/VK-017-netlify-hardening`; a da VK-021 fica registrada no PR dela. PRs da onda 3: pendentes. Onda 2: `feature/VK-020-consolidacao` (PR #33) e `feature/VK-014-privacidade-404` (PR #34), mergeadas.
 **Validação local:** http://127.0.0.1:8080 (`sh scripts/preview.sh`, com `Cache-Control: no-store`), só nesta máquina.
 
 ## Qualidade
-- Testes da `main` (`4aaf8e3`, 03/12/2026): `npm test` **199/199** ✅ · `node scripts/contrast-check.mjs` **44/44** pares ✅ · `npm run e2e` **141/141** ✅.
-- Segurança: Security aprovou todos os PRs das ondas 0 e 1 e a VK-019, com as ressalvas aplicadas ou registradas em `docs/status/VK-XXX.md`; gitleaks sem vazamentos nas revisões registradas.
+- Testes da `main` depois da onda 2 (`70c8ff8`, 03/12/2026): `npm test` **212/212** ✅ · `node scripts/contrast-check.mjs` **44/44** pares ✅ · `npm run e2e` **182/182** ✅.
+- Segurança: Security aprovou todos os PRs das ondas 0, 1 e 2 e a VK-019, com as ressalvas aplicadas ou registradas em `docs/status/VK-XXX.md`; gitleaks sem vazamentos nas revisões registradas.
 - Acessibilidade: meta WCAG 2.2 AA; contraste dos tokens conferido por teste (44 pares); foco, alvos e reduced-motion cobertos pelos e2e das seções.
 - SEO: metadados, Open Graph sem domínio, JSON-LD e `robots.txt` com indexação desligada (VK-015). Ativação descrita em `docs/ATIVACAO_SEO.md`.
-- Performance: sem medição formal; auditoria na VK-017.
+- Performance: sem medição formal; auditoria na VK-021.
 - Cobertura: sem medição.
 
 ## Dependências aguardando aprovação
@@ -96,12 +98,14 @@ Commits = commits do PR mergeado (máximo 5). Andamento detalhado de cada issue 
 
 ## Riscos e pendências
 - **Domínio não definido** (responsável): bloqueia `canonical` e `sitemap.xml`, além de `og:url`, `og:image`, as URLs do JSON-LD e a linha `Sitemap:` do `robots.txt` (`docs/ATIVACAO_SEO.md`).
-- **Cache para os visitantes na publicação:** o padrão da Netlify (revalidação a cada visita) já evita conteúdo velho. O risco é configurar `max-age` longo em HTML/CSS/JS sem versão no nome dos arquivos: os módulos ES (`validators.js` e `heats.js` importam `business.js`) poderiam ficar misturados entre versões. Decidir na VK-017/VK-018. O preview local usa `no-store` (VK-019).
+- ~~Cache para os visitantes na publicação~~ → decidido na VK-017: o `_headers` não define `Cache-Control`. Vale o padrão da Netlify (revalidação a cada visita), sem `max-age` longo em HTML/CSS/JS sem versão no nome (os módulos ES não ficam misturados entre versões). O preview local usa `no-store` (VK-019). `docs/TECHNICAL_SPEC.md` §13.6.
 - **Ano do copyright fixo:** “© 2026” está escrito no HTML; precisa de atualização manual na virada do ano.
 - **Data do aviso de privacidade:** entra na publicação (pendente até a VK-018).
 - **Seção Avaliações:** a ativação depende do link oficial de avaliação no Google (responsável).
-- **Headers HTTP na Netlify (VK-017):** ainda não existe `_headers` nem `netlify.toml`. Definir a CSP por header (só assim vale `frame-ancestors`, contra clickjacking; `docs/TECHNICAL_SPEC.md` §13.1), `X-Content-Type-Options: nosniff`, `Referrer-Policy` (ex.: `strict-origin-when-cross-origin`), `Permissions-Policy` e HSTS.
-- **Teste estático da regra do §13.1 (VK-017):** nenhum teste percorre as três páginas barrando `<script>` inline que não seja `application/ld+json`, atributos `on*` e `javascript:`.
+- ~~Headers HTTP na Netlify~~ → implementado na VK-017 (PR pendente de merge): `_headers` com CSP por header (inclui `frame-ancestors 'none'`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e HSTS, testado no Chrome sem violações. `docs/TECHNICAL_SPEC.md` §13.6. A VK-018 confere os headers na URL publicada.
+- ~~Teste estático da regra do §13.1~~ → implementado na VK-017 (PR pendente de merge): `tests/unit/hardening.test.mjs`, com mutação conferida.
+- ~~404 quebrada em endereços aninhados (`/a/b/c`)~~ → resolvido na VK-017 (PR pendente de merge): caminhos a partir da raiz na `404.html`, com e2e em `/a/b/c`.
+- **Token antigo do GitHub (responsável):** revogar o token antigo (`gho_…`), substituído pelo token fine-grained deste repositório. O Tech Lead já explicou como; a decisão é da responsável.
 - **Baixo:** `brand/velocikart-logo-oficial.pdf` (repositório público) tem o nome do autor da arte nos metadados; a responsável decide se fica (Security B3).
 - **Baixo:** o preview serve a raiz inteira, incluindo `.git/`, só em loopback; a VK-018 deve publicar só os arquivos do site.
 - ~~Alto: agentes QA e Security e o sandbox ausentes (A1)~~ → resolvido na VK-001.
@@ -111,9 +115,8 @@ Commits = commits do PR mergeado (máximo 5). Andamento detalhado de cada issue 
 - Detalhes em `docs/PLANEJAMENTO.md` §10.
 
 ## Próximas ondas
-1. **Onda 2 (em andamento):** VK-014 ([#31](https://github.com/aline-volpatto/site-velocikart/issues/31)) e VK-020 ([#32](https://github.com/aline-volpatto/site-velocikart/issues/32)).
-2. **Onda 3:** VK-017, auditoria final e hardening (CSP, headers da Netlify, cache, acessibilidade, performance), depois do merge da onda 2.
-3. **Depois:** VK-018, publicação na Netlify com indexação desligada, só com autorização específica da responsável.
+1. **Onda 3 (em andamento):** VK-017 ([#35](https://github.com/aline-volpatto/site-velocikart/issues/35)), headers da Netlify, 404 em endereços aninhados e teste estático; VK-021 ([#36](https://github.com/aline-volpatto/site-velocikart/issues/36)), auditoria de acessibilidade e desempenho.
+2. **Depois:** VK-018, publicação na Netlify com indexação desligada, só com autorização específica da responsável.
 
 ## Registro da onda 0 e anteriores
 
