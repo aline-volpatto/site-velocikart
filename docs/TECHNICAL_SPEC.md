@@ -197,7 +197,9 @@ Regras:
 ### 13.1 Scripts das issues
 
 - Cada issue põe a sua `<script type="module" src="assets/js/…">` **dentro da própria região** no HTML (por exemplo, a VK-006 na região `header:brand-nav`, a VK-012 na região `quote`). Módulos são adiados por padrão: executam depois do parse, na ordem do documento, então a posição no HTML não muda o comportamento. Não há arquivo de entrada comum nem stubs de JS; nenhuma issue edita a região de outra para carregar o seu script.
-- Exceção (VK-005): o anti-flash de tema é o arquivo externo **síncrono** `assets/js/theme-init.js`, sem `defer`, `async` nem `type="module"`, referenciado na região `head:theme` (antes dos CSS). Ele só lê a preferência salva e aplica `data-theme` no `<html>`. Não há script inline em nenhuma página.
+- Exceção (VK-005): o anti-flash de tema é o arquivo externo **síncrono** `assets/js/theme-init.js`, sem `defer`, `async` nem `type="module"`, referenciado na região `head:theme` (antes dos CSS). Ele só lê a preferência salva e aplica `data-theme` no `<html>`.
+- **Nenhum script executável inline** em nenhuma página: nada de `<script>` sem `src` (clássico ou `type="module"`), atributos de evento (`onclick`, `onload`…) ou URLs `javascript:`. Todo código executável fica em arquivo de `assets/js/`.
+- **Permitido (VK-015):** blocos de dados `<script type="application/ld+json">` na região `head:seo`, só com dados confirmados de `assets/js/business.js` (conferidos em `tests/unit/seo.test.mjs`). O navegador não executa esse tipo: ele não é script executável e a CSP `script-src` não se aplica a ele. Qualquer outro `type` inline continua proibido.
 - Com isso, a CSP da VK-017 fica `script-src 'self'`, sem `'unsafe-inline'` nem hash.
 - A CSP entregue por `<meta http-equiv>` não aplica `frame-ancestors` (nem `report-uri` e `sandbox`). A proteção contra clickjacking depende de cabeçalho HTTP (`Content-Security-Policy: frame-ancestors 'none'` ou `X-Frame-Options: DENY`) na hospedagem, decisão da VK-017/VK-018.
 
