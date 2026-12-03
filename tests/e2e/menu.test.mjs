@@ -80,6 +80,22 @@ for (const path of PAGES) {
   });
 }
 
+// Sentido inverso: no desktop o botão Menu some (display: none).
+for (const path of PAGES) {
+  test(`${path}: mobile → desktop com o foco no botão Menu leva o foco ao 1º link visível`, async () => {
+    await page.setViewport(800, 900);
+    await page.goto(`${server.url}${path}`);
+    for (let i = 0; i < 8 && (await active()).cls !== 'site-header__menu-toggle'; i += 1) await pressTab();
+    assert.equal((await active()).cls, 'site-header__menu-toggle', 'o Tab não chegou ao botão Menu');
+    await page.setViewport(1440, 900);
+    await nextFrames();
+    const el = await active();
+    assert.equal(el.cls, 'site-header__link', `foco foi para ${el.cls || 'o body'}`);
+    assert.ok(el.href.endsWith('#inicio'), `foco em ${el.href}`);
+    assert.equal(el.focusVisible, true, 'foco visível no link');
+  });
+}
+
 test('desktop → mobile sem foco no nav: o foco não é movido', async () => {
   await page.setViewport(1440, 900);
   await page.goto(`${server.url}/`);

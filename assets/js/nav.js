@@ -101,16 +101,33 @@ export function initNav(root = document) {
   };
   placeTheme();
 
+  // Botão Menu com o foco, com o mesmo cuidado: no desktop ele some
+  // (display: none) e o navegador pode tirar o foco dele antes do "change".
+  let toggleFocus = false;
+  root.addEventListener('focusin', (event) => {
+    toggleFocus = event.target === toggle;
+  });
+  root.addEventListener('pointerdown', () => {
+    toggleFocus = false;
+  });
+
   // No desktop o menu sempre aparece; ao cruzar o breakpoint, volta ao estado fechado.
-  // Abaixo de 1024px os links ficam no painel fechado: o foco que estava num
-  // deles cairia no <body>. Ele vai para o botão Menu, que abre esse painel (VK-021).
+  // O foco não pode cair no <body> quando o elemento focado some (VK-021):
+  // - abaixo de 1024px os links ficam no painel fechado: o foco vai para o botão Menu;
+  // - a partir de 1024px o botão some: o foco vai para o primeiro link visível.
   desktop.addEventListener('change', () => {
     const active = root.activeElement;
     const lost = !active || active === root.body;
     const focusInMenu = menu.contains(active) || (lost && menuFocus !== null);
+    const focusOnToggle = active === toggle || (lost && toggleFocus);
     setOpen(false);
     placeTheme();
-    if (focusInMenu && !desktop.matches) toggle.focus({ preventScroll: true });
+    if (focusInMenu && !desktop.matches) {
+      toggle.focus({ preventScroll: true });
+    } else if (focusOnToggle && desktop.matches) {
+      const first = [...menu.querySelectorAll('a')].find((link) => link.getClientRects().length > 0);
+      first?.focus({ preventScroll: true });
+    }
   });
 
   // ---------- Seção ativa ----------

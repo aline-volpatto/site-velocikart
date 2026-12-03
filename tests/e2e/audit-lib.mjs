@@ -36,26 +36,42 @@ export function installAudit() {
 
   const hex = (c) => '#' + c.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase();
 
+  // Fundo da página (o <body> é opaco nas três páginas; sem ele, branco).
+  const pageBackground = () => {
+    const body = parse(getComputedStyle(document.body).backgroundColor);
+    return body && body[3] >= 1 ? body : [255, 255, 255, 1];
+  };
+
+  // Atrás de um diálogo modal: o véu (::backdrop) composto sobre a página.
+  const backdropOf = (dialog) => {
+    const scrim = parse(getComputedStyle(dialog, '::backdrop').backgroundColor);
+    return scrim && scrim[3] > 0 ? over(scrim, pageBackground()) : pageBackground();
+  };
+
   // Fundo efetivo (opaco) atrás de `el`, incluindo o próprio fundo dele.
+  // Só background-color: box-shadow e background-image não entram.
   function backgroundOf(el, { includeSelf = true } = {}) {
     const layers = [];
+    let base = null;
     let node = includeSelf ? el : el.parentElement;
+    // Fora do próprio diálogo aberto fica o véu, não o pai no DOM.
+    if (!includeSelf && el.matches?.('dialog[open]')) {
+      node = null;
+      base = backdropOf(el);
+    }
     while (node && node.nodeType === 1) {
       const bg = parse(getComputedStyle(node).backgroundColor);
       if (bg && bg[3] > 0) {
         layers.push(bg);
         if (bg[3] >= 1) break;
       }
-      // Diálogo modal: atrás dele fica o véu (::backdrop) sobre a página.
-      if (node.matches?.('dialog[open]')) break;
+      if (node.matches?.('dialog[open]')) {
+        base = backdropOf(node);
+        break;
+      }
       node = node.parentElement;
     }
-    let base = [255, 255, 255, 1];
-    if (!layers.length || layers[layers.length - 1][3] < 1) {
-      const root = parse(getComputedStyle(document.body).backgroundColor);
-      if (root && root[3] >= 1) base = root;
-    }
-    return layers.reverse().reduce((acc, layer) => over(layer, acc), base);
+    return layers.reverse().reduce((acc, layer) => over(layer, acc), base ?? pageBackground());
   }
 
   const isVisuallyHidden = (el) => {
@@ -130,8 +146,10 @@ export function installAudit() {
   function focusRing(el = document.activeElement) {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    const color = parse(s.outlineColor);
+    const raw = parse(s.outlineColor);
     const bg = backgroundOf(el, { includeSelf: false });
+    // Contorno transparente não conta; semitransparente é composto com o fundo.
+    const color = !raw || raw[3] === 0 ? null : raw[3] < 1 ? over(raw, bg) : raw;
     // Link que quebra em duas linhas: o centro da caixa toda cai entre as
     // linhas; vale o centro do primeiro trecho.
     const box = el.getClientRects()[0] ?? r;

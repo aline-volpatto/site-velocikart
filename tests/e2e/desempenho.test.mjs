@@ -28,7 +28,6 @@ const BUDGET = Object.freeze({
   imagesKB: 60,
   fcpMs: 1000, // local, sem latência
   cls: 0.1,
-  flagCpu: 0.5, // teto de sanidade: fração de um núcleo com a bandeira animando (CPU sem limitação). A medida varia com a carga da máquina (7% a 25% nas execuções da VK-021).
 });
 
 const report = { generatedAt: new Date().toISOString(), budget: BUDGET, pages: {}, flag: {} };
@@ -52,10 +51,13 @@ afterEach(async () => {
 });
 
 after(async () => {
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(`${outDir}desempenho.json`, JSON.stringify(report, null, 2));
-  await browser?.close();
-  await server?.close();
+  try {
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(`${outDir}desempenho.json`, JSON.stringify(report, null, 2));
+  } finally {
+    await browser?.close();
+    await server?.close();
+  }
 });
 
 // Aceita expressão síncrona ou Promise.
@@ -69,7 +71,19 @@ const gzipSize = (url) => {
   return gzipSync(readFileSync(file), { level: 6 }).length;
 };
 
-// Carrega a página e devolve as requisições feitas até o fim da carga + 300ms.
+// Espera `expression` ficar verdadeira (sondagem a cada 25 ms), até `timeout`.
+async function waitUntil(expression, label, timeout = 5_000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    if (await page.evaluate(expression)) return;
+    await wait(25);
+  }
+  assert.fail(`não aconteceu a tempo: ${label}`);
+}
+
+// Carrega a página e devolve as requisições feitas até o fim do evento load
+// (loadEventEnd), a primeira pintura e o fim de todas as requisições já
+// iniciadas (favicon e manifest costumam vir depois do load).
 async function load(path, { width = 1440, height = 900 } = {}) {
   await page.setViewport(width, height);
   const requests = new Map();
@@ -79,13 +93,21 @@ async function load(path, { width = 1440, height = 900 } = {}) {
     }),
     page.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
       const r = requests.get(requestId);
-      if (r) r.bytes = encodedDataLength;
+      if (r) Object.assign(r, { bytes: encodedDataLength, done: true });
+    }),
+    page.on('Network.loadingFailed', ({ requestId }) => {
+      const r = requests.get(requestId);
+      if (r) r.done = true;
     }),
   ];
   await page.goto(`${server.url}${path}`);
-  await wait(300);
+  await waitUntil(`(performance.getEntriesByType('navigation')[0]?.loadEventEnd ?? 0) > 0`, `${path}: loadEventEnd`);
+  // Em página pequena, o load pode terminar antes da primeira pintura.
+  await waitUntil(`performance.getEntriesByType('paint').some((e) => e.name === 'first-contentful-paint')`, `${path}: FCP`);
+  const end = Date.now() + 2_000;
+  while ([...requests.values()].some((r) => !r.done) && Date.now() < end) await wait(25);
   stops.forEach((stop) => stop());
-  return [...requests.values()];
+  return [...requests.values()].map(({ done, ...r }) => r);
 }
 
 for (const path of PAGES) {
@@ -183,7 +205,8 @@ test('bandeira: CPU com a animação, parada (reduced-motion) e fora da tela', a
 
     const canvas = await json(`(() => { const c = document.querySelector('.hero__flag'); return { width: c.width, height: c.height }; })()`);
     report.flag[`cpu${rate}x`] = { running, paused, static: still, canvas };
-    if (rate === 1) assert.ok(running.cpu <= BUDGET.flagCpu, `bandeira usa ${running.cpu} de um núcleo`);
-    assert.ok(paused.cpu < running.cpu, 'pausada fora da tela gasta menos');
+    // Sem teto absoluto: a medida varia com a carga da máquina. Vale a comparação.
+    assert.ok(still.cpu < running.cpu, `${rate}x: parada (${still.cpu}) gasta menos que animando (${running.cpu})`);
+    assert.ok(paused.cpu < running.cpu, `${rate}x: pausada (${paused.cpu}) gasta menos que animando (${running.cpu})`);
   }
 });

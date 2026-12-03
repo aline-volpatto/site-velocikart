@@ -21,6 +21,10 @@ const css = readFileSync(new URL('../../assets/css/variables.css', import.meta.u
 const MAX_FLAG_ALPHA = Math.max(...[...css.matchAll(/--flag-alpha:\s*([\d.]+)/g)].map(([, v]) => Number(v)));
 
 test('a opacidade dos quadrados (até --flag-alpha) muda no máximo 0,2 ponto percentual por quadro de 16 ms', () => {
+  // Basta medir em x = 0: foldShade(x, t) = 0,65 + 0,35·cos(x·WAVE_X − t·WAVE_SPEED).
+  // Mudar x só desloca a fase da mesma senoide no tempo; a maior variação por
+  // quadro (amplitude × velocidade × 16 ms) é a mesma em qualquer coluna, e o
+  // laço percorre um período inteiro, então passa pelo ponto de maior inclinação.
   let worst = 0;
   for (let t = 0; t < periodMs; t += 16) {
     worst = Math.max(worst, Math.abs(foldShade(0, t + 16) - foldShade(0, t)) * MAX_FLAG_ALPHA);

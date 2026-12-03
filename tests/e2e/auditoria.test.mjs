@@ -41,10 +41,13 @@ afterEach(async () => {
 });
 
 after(async () => {
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(`${outDir}auditoria.json`, JSON.stringify(report, null, 2));
-  await browser?.close();
-  await server?.close();
+  try {
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(`${outDir}auditoria.json`, JSON.stringify(report, null, 2));
+  } finally {
+    await browser?.close();
+    await server?.close();
+  }
 });
 
 const json = async (expression) => JSON.parse(await page.evaluate(`JSON.stringify(${expression})`));
@@ -120,6 +123,8 @@ for (const path of PAGES) {
           horizontalOverflow: flow.horizontal,
         });
 
+        assert.ok(text.length > 0, 'nenhum texto medido');
+        assert.ok(expected.length > 0, 'nenhum focável encontrado');
         assert.deepEqual(low(text), [], 'texto abaixo do mínimo (1.4.3)');
         assert.deepEqual(reached, expected, 'Tab não percorre todos os focáveis na ordem do documento (2.1.1, 2.4.3)');
         assert.deepEqual(ringProblems(steps), [], 'foco invisível, fraco ou encoberto (2.4.7, 1.4.11, 2.4.11)');
@@ -311,17 +316,13 @@ for (const theme of THEMES) {
           ring: a.focusRing(),
           back: a.borderContrast(dialog.querySelector('.modal-back'), 'top'),
           dialogBorder: a.borderContrast(dialog, 'top'),
-          // Superfície do modal contra a página escurecida pelo véu (só registro).
-          surfaceVsBackdrop: (() => {
-            const surface = a.parse(getComputedStyle(dialog).backgroundColor);
-            const page = a.parse(getComputedStyle(document.body).backgroundColor);
-            const behind = [0, 1, 2].map((i) => scrim[i] * scrim[3] + page[i] * (1 - scrim[3])).concat(1);
-            return { fg: a.hex(surface), bg: a.hex(behind), ratio: a.ratio(surface, behind) };
-          })(),
+          // Só registro (A-04): superfície e borda do modal contra o véu sobre a página.
+          surfaceVsBackdrop: a.fillContrast(dialog),
           scrim: scrim,
         };
       })()`);
       assert.equal(modal.open, true);
+      assert.ok(modal.text.length >= 2, `textos do modal medidos: ${modal.text.length}`);
       assert.deepEqual(low(modal.text), []);
       assert.deepEqual(ringProblems([modal.ring]), []);
       assert.ok(modal.back.ratio >= 3, `borda do Voltar ${modal.back.ratio}:1`);
@@ -351,6 +352,7 @@ for (const theme of THEMES) {
       report.states[`form-${theme}-${width}`] = { error, modal, success };
       assert.equal(success.state, 'success');
       assert.equal(success.role, 'status');
+      assert.ok(success.text.length >= 1, 'texto de sucesso medido');
       assert.deepEqual(low(success.text), []);
       assert.ok(success.border.ratio >= 3, `borda do sucesso ${success.border.ratio}:1`);
       assert.deepEqual(ringProblems([success.ring]), []);

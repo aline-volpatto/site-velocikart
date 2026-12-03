@@ -60,6 +60,7 @@ Como cada critério foi verificado:
 Limites da medição:
 - O leitor de tela real não foi testado (ver o roteiro na seção 4).
 - O modo de alto contraste do Windows (`forced-colors`) não entrou nesta auditoria.
+- O fundo efetivo considera só `background-color` (do elemento, dos ancestrais e, num modal aberto, do véu `::backdrop` sobre a página). `box-shadow` e `background-image` não entram. Exemplo: a faixa amarela do h1 no Light é um `box-shadow inset`, então o texto dele é medido contra o branco. Ali o texto é preto, com 21:1 sobre o branco e 11:1 sobre o amarelo.
 - O fundo atrás do texto do hero ignora a bandeira do canvas. Ela tem no máximo 10% de opacidade no Dark e 8% no Light, e a cor dela é a do próprio texto. No pior caso, o texto secundário fica com 8,30:1 no Dark (#B3B3B3 sobre #1A1A1A) e 7,09:1 no Light (#4D4D4D sobre #EBEBEB). Isso está acima de 4,5:1.
 
 ## 2. Achados
@@ -72,17 +73,17 @@ Severidade:
 
 | ID | Critério | Severidade | Página / estado | Evidência medida | Status |
 |---|---|---|---|---|---|
-| A-01 | 2.4.3 Ordem do foco, 2.4.7 Foco visível | média | 3 páginas, ao estreitar a janela de ≥ 1024 px para < 1024 px com o foco num link do menu | O foco ia para o `<body>`: `tests/e2e/menu.test.mjs` falhou nas 3 páginas antes da correção ("foco foi para site-body"). | **corrigido** (`nav.js`: o foco vai para o botão Menu, com `:focus-visible`). Como o Chrome às vezes tira o foco do link antes do evento da media query, o `nav.js` lembra o último link do menu com foco até o foco ir para outro lugar, um destino ser escolhido ou haver um clique. Teste em `menu.test.mjs`, 6 casos. |
-| A-02 | 2.2.2 Pausar, parar, ocultar (nível A) | média | `index.html`, hero, sem reduced-motion | A bandeira começa sozinha, anima sem limite de tempo (mais de 5 s) junto com outro conteúdo e não tem controle de pausa. Atenuantes já existentes: ela para com `prefers-reduced-motion`, pausa fora da tela e com a aba oculta, e é decorativa, com 8% a 10% de opacidade. A WCAG não isenta animação decorativa. | **para decisão** (ver 2.1) |
+| A-01 | 2.4.3 Ordem do foco, 2.4.7 Foco visível | média | 3 páginas, ao estreitar a janela de ≥ 1024 px para < 1024 px com o foco num link do menu | O foco ia para o `<body>`: `tests/e2e/menu.test.mjs` falhou nas 3 páginas antes da correção ("foco foi para site-body"). | **corrigido** (`nav.js`: o foco vai para o botão Menu, com `:focus-visible`). Como o Chrome às vezes tira o foco do link antes do evento da media query, o `nav.js` lembra o último link do menu com foco até o foco ir para outro lugar, um destino ser escolhido ou haver um clique. No sentido inverso (alargando a janela com o foco no botão Menu, que some no desktop), o foco vai para o primeiro link visível do menu. Testes em `menu.test.mjs`: 12 casos. O caso inverso falhou nas 3 páginas antes da correção. |
+| A-02 | 2.2.2 Pausar, parar, ocultar (nível A) | média | `index.html`, hero, sem reduced-motion | A bandeira começa sozinha, anima sem limite de tempo (mais de 5 s) junto com outro conteúdo e não tem controle de pausa. Atenuantes já existentes: ela para com `prefers-reduced-motion`, pausa fora da tela e com a aba oculta, e é decorativa, com 8% a 10% de opacidade. A WCAG não isenta animação decorativa. | **aceito pela responsável** (opção C, ver 2.1) |
 | A-03 | 2.3.1 Três flashes | info | hero | Ciclo da onda de 2,86 s (0,35 Hz). A opacidade de um quadrado muda no máximo 0,12 ponto percentual por quadro. Nada pisca. | aceito (teste em `movimento.test.mjs`) |
-| A-04 | 1.4.11 Contraste não textual | info | modal aberto | Borda do modal contra a página escurecida pelo véu: 1,27:1 no Dark (#1F1F1F sobre #000000) e 1,83:1 no Light (#FFFFFF sobre #BFBFBF). O modal não é um controle: ele é identificado pelo título, pelo véu e pelo foco preso. Os controles dele passam: "Voltar" com borda de 4,77:1 (Dark) e 5,33:1 (Light); "Abrir" com 11:1. | aceito (o critério não exige contorno em recipiente) |
+| A-04 | 1.4.11 Contraste não textual | info | modal aberto | Medido contra o véu (`::backdrop`) composto sobre a página. Superfície × véu: 1,27:1 no Dark (#1F1F1F sobre #000000) e 1,83:1 no Light (#FFFFFF sobre #BFBFBF). Borda (`--color-border`) × véu: 1,66:1 no Dark (#333333 sobre #000000) e 1,30:1 no Light (#D9D9D9 sobre #BFBFBF). O modal não é um controle: ele é identificado pelo título, pelo véu e pelo foco preso. Os controles dele passam: "Voltar" com borda de 4,77:1 (Dark) e 5,33:1 (Light); "Abrir" com 11:1. | aceito (o critério não exige contorno em recipiente) |
 | A-05 | 2.5.8 Tamanho do alvo | info | `index.html`, aviso do formulário | O link "Leia o aviso de privacidade" tem 18 px de altura. | aceito (exceção "em linha" do 2.5.8) |
 | A-06 | 1.4.11 | info | seletor de tema, Light | O botão ativo tem preenchimento amarelo de 1,91:1 sobre branco, mas o contorno preto dá 21:1. Ícone inativo: 8,45:1. | aceito (já atende) |
 | A-07 | 2.4.11 Foco não encoberto | info | todas | O header não é fixo (`position: relative`), então não encobre o foco ao rolar. O painel do menu fecha quando o foco sai dele. Nenhuma parada de Tab saiu encoberta nas 24 combinações. | aceito |
 | A-08 | 2.5.3 Rótulo no nome | info | footer | O nome acessível do link de WhatsApp é "WhatsApp (47) 99722-4651 (abre em nova aba)", e o texto visível é "(47) 99722-4651". O nome contém o texto visível, então atende. A boa prática é o nome começar pelo texto visível. | aceito |
 | A-09 | 2.4.1 Ignorar blocos | info | todas | O skip link leva a `<main id="conteudo">`, que não tem `tabindex="-1"`. O Chrome atual move o ponto de partida do Tab (medido em `header.test.mjs`). No Safari com VoiceOver, conferir no roteiro (passo 2). O `<main>` é markup fixo da VK-004, fora das regiões desta issue. | aceito, a confirmar no VoiceOver |
 | P-01 | Desempenho | baixa | `privacidade.html` e `404.html` | As duas páginas carregam 7 CSS de componentes que não usam: hero, track, heats, snack, quote-form, modal e reviews. São 16,4 KB sem compressão e 7 pedidos que bloqueiam a renderização. | registrado para a VK-017/VK-018 (os arquivos são da VK-017; sem mudança visual) |
-| P-02 | Desempenho | info | todas | 15 CSS separados bloqueiam a renderização (decisão de arquitetura: sem build, um CSS por componente). Medido localmente, o FCP fica entre 32 e 44 ms. Na Netlify, com HTTP/2 e compressão, o impacto esperado é pequeno. | aceito; medir em campo na VK-018 |
+| P-02 | Desempenho | info | todas | 15 CSS separados bloqueiam a renderização (decisão de arquitetura: sem build, um CSS por componente). Medido localmente, o FCP fica entre 24 e 44 ms. Na Netlify, com HTTP/2 e compressão, o impacto esperado é pequeno. | aceito; medir em campo na VK-018 |
 | X-01 | (manutenção) | — | `assets/js/form.js` | O comentário chamava o limite de pilotos de "provisório". | **corrigido**: "Limite de pilotos: LIMITS.pilotsMax (fonte única em business.js)". |
 
 Itens sem achado:
@@ -115,7 +116,7 @@ Itens sem achado:
 - **Formulário:** rótulos em todos os campos; `autocomplete` `name`, `organization` e `tel`; `aria-describedby` ligando cada campo à sua mensagem de erro.
 - **Reflow, zoom e espaçamento:** sem rolagem horizontal a 320 px, com o menu fechado e aberto. Sem perda com texto a 200%, zoom de página a 200% e espaçamento da 1.4.12.
 
-### 2.1 Decisão pedida à responsável: A-02 (bandeira animada, 2.2.2)
+### 2.1 Decisão da responsável: A-02 (bandeira animada, 2.2.2)
 
 | Opção | O que muda | Prós | Contras |
 |---|---|---|---|
@@ -123,7 +124,9 @@ Itens sem achado:
 | B. Botão "Pausar animação" no hero | Elemento visual novo no hero | Mantém a animação contínua para quem quer | Muda o visual aprovado da v3 e acrescenta um controle |
 | C. Manter como está | Nada | Visual e comportamento da v3 intactos | Fica fora do 2.2.2 (nível A) para quem não ativou "reduzir movimento" no sistema |
 
-Recomendação técnica: **A**. Nada foi alterado até a decisão.
+Recomendação técnica: **A**.
+
+**Decisão da responsável (03/12/2026): manter a animação como está. Quem não quiser movimento ativa "reduzir movimento" no próprio sistema, e a bandeira para. Opção **C**. O site fica fora do 2.2.2 (nível A) para quem não ativou "reduzir movimento": risco aceito e registrado.
 
 ## 3. Desempenho
 
@@ -131,9 +134,9 @@ Medido com CDP no servidor de teste local (127.0.0.1, sem cache, sem compressão
 
 | Página | Requisições | Total | Com gzip (estim.) | Fontes | Imagens | CSS | JS | FCP | LCP | CLS |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `index.html` | 33 | 156,6 KB | 84,5 KB | 4 · 39,3 KB | 2 · 6,1 KB (+ favicon 1,6 KB) | 15 · 47,0 KB | 9 · 40,9 KB | 44 ms | 44 ms (h1 do hero) | 0,033 |
-| `privacidade.html` | 26 | 116,4 KB | 69,5 KB | 4 · 39,3 KB | 2 · 6,1 KB | 15 · 47,0 KB | 3 · 11,7 KB | 32 ms | 32 ms (texto) | 0 |
-| `404.html` | 26 | 113,9 KB | 68,7 KB | 4 · 39,3 KB | 2 · 6,1 KB | 15 · 47,0 KB | 3 · 11,7 KB | 32 ms | 32 ms (h1) | 0,001 |
+| `index.html` | 33 | 157,3 KB | 84,7 KB | 4 · 39,3 KB | 2 · 6,1 KB (+ favicon 1,6 KB) | 15 · 47,0 KB | 9 · 41,6 KB | 44 ms | 44 ms (h1 do hero) | 0,033 |
+| `privacidade.html` | 26 | 117,1 KB | 69,7 KB | 4 · 39,3 KB | 2 · 6,1 KB | 15 · 47,0 KB | 3 · 12,4 KB | 24 ms | 24 ms (texto) | 0 |
+| `404.html` | 26 | 114,6 KB | 68,8 KB | 4 · 39,3 KB | 2 · 6,1 KB | 15 · 47,0 KB | 3 · 12,4 KB | 32 ms | 32 ms (h1) | 0,001 |
 
 - **Terceiros:** nenhuma requisição para fora da origem.
 - **Bloqueiam a renderização:** só `theme-init.js` (o anti-flash, síncrono de propósito) e os 15 CSS. Os scripts de comportamento são módulos e não bloqueiam.
@@ -154,16 +157,16 @@ Medido com CDP no servidor de teste local (127.0.0.1, sem cache, sem compressão
   | Imagens | ≤ 60 KB |
   | FCP local | ≤ 1 s |
   | CLS | ≤ 0,1 |
-  | CPU da bandeira | ≤ 50% de um núcleo (teto de sanidade: a medida varia com a carga da máquina; em outra execução, com a máquina ocupada, deu 25,2%) |
+  | CPU da bandeira | sem teto absoluto (a medida varia com a carga da máquina); o teste exige que a bandeira parada e a pausada gastem menos que a animada |
 
 - **Bandeira animada:** canvas de 713×380 px (DPR 1), medida em janelas de 3 s.
 
   | CPU | Animando | Fora da tela (pausada) | Reduced-motion (parada) |
   |---|---|---|---|
-  | Normal | 60 fps · 7,2% a 25,2% de um núcleo (script 0,5% a 1,3%) | 0,9% a 2,3% | 1,5% a 2,3% |
-  | Limitada 4× (aproxima um celular médio) | 60 fps · 20,5% a 22,4% | 0,6% a 0,7% | 0,7% a 0,9% |
+  | Normal | 60 fps · 7,2% a 25,2% de um núcleo (script 0,5% a 1,5%) | 0,9% a 2,3% | 1,5% a 2,4% |
+  | Limitada 4× (a métrica não reflete a limitação de CPU; não usar como estimativa de celular) | 60 fps · 19,8% a 22,4% | 0,6% a 0,7% | 0,7% a 0,9% |
 
-  Faixas de três execuções do `npm run e2e`. A medida varia com a carga da máquina, por isso o orçamento é só um teto de sanidade. Quase todo o custo é pintura do canvas, não JavaScript. Com a bandeira pausada (fora da tela) ou parada (reduced-motion), o custo cai para perto de zero. A opção A da seção 2.1 (parar depois de 5 s) também eliminaria esse custo contínuo.
+  Faixas de quatro execuções do `npm run e2e`. A medida varia com a carga da máquina; por isso o teste não usa teto absoluto, só a comparação entre animada, pausada e parada. Quase todo o custo é pintura do canvas, não JavaScript. Com a bandeira pausada (fora da tela) ou parada (reduced-motion), o custo cai para perto de zero. A opção A da seção 2.1 (parar depois de 5 s) também eliminaria esse custo contínuo.
 
 ## 4. Roteiro de 5 minutos com VoiceOver
 
@@ -179,19 +182,20 @@ Atalhos:
 - **VO+U:** rotor (Landmarks, Títulos, Links). Troque de lista com ← e →.
 - **Tab:** próximo controle.
 - **Control:** cala a fala.
+- **VO+Home / VO+End:** início e fim da página. Em teclado sem essas teclas, use **VO+Fn+←** e **VO+Fn+→**.
 
 | # | Passo | O que deve ser anunciado |
 |---|---|---|
 | 1 | Recarregue a página e aperte **Tab** uma vez | "Pular para o conteúdo, link". O link aparece em amarelo no canto. |
 | 2 | **VO+Espaço** no skip link e depois **VO+→** | A leitura continua no conteúdo principal ("Kart indoor · Porto Belo"…). Se voltar ao topo, anote: é o achado A-09. |
-| 3 | Volte ao topo (**VO+Home**) e abra **VO+U** › Landmarks | "banner", "Principal, navegação", "principal" (main), "informações de conteúdo" ou "rodapé" (footer), além das regiões das seções. |
+| 3 | Volte ao topo (**VO+Home** ou **VO+Fn+←**) e abra **VO+U** › Landmarks | Quatro pontos fixos: o cabeçalho ("banner"), "Principal, navegação", o conteúdo principal ("principal") e o rodapé ("informações de conteúdo" ou "rodapé"), além das regiões das seções ("Uma pista, coberta", "Escolha a sua bateria"…). Os nomes variam com a versão do macOS: aceite variações, desde que os quatro apareçam uma vez cada. |
 | 4 | **Tab** pelo header | "Velocikart — página inicial, link"; "Início, atual, link" (o item da seção atual); depois "Pista", "Baterias", "Lanchonete" e "Empresas". "Avaliações" não aparece. |
 | 5 | Seletor de tema: **Tab** até a lua e **VO+Espaço** no sol | "Tema, grupo"; "Modo escuro, botão de alternância, selecionado" (ou "não selecionado"). Ao ativar o sol: "Modo claro, selecionado", e a página fica clara. |
-| 6 | Estreite a janela até o botão **Menu** aparecer. Com o foco num link do menu, estreite mais | O foco fica no botão: "Menu, botão, recolhido". **VO+Espaço** abre: "expandido". **Esc** fecha e o foco volta ao botão. |
+| 6 | Com a janela larga, **Tab** até "Pista". Arraste a borda da janela até o botão **Menu** aparecer. Depois, com o foco no botão, alargue a janela de novo | Ao estreitar, o VoiceOver deve dizer "Menu, botão, recolhido". **VO+Espaço** abre ("expandido"); **Esc** fecha e o foco volta ao botão. Ao alargar, o botão some e o foco vai para "Início, link". Em nenhum momento o VoiceOver deve ficar mudo ou voltar ao topo da página. |
 | 7 | **VO+U** › Títulos | Um só "Acelere na pista indoor, título nível 1", depois os títulos de nível 2. |
 | 8 | Formulário: **Tab** até "Pedir orçamento" e ative sem preencher nada | O alerta é lido: "Erro: confira 3 campos." e a lista. O foco vai para "Nome, campo de texto, obrigatório, inválido", seguido de "Erro: Informe seu nome.". |
 | 9 | Preencha Nome, WhatsApp e Pilotos e envie | "Vamos para o WhatsApp?, diálogo"; "Sua mensagem já vai pronta."; foco em "Abrir o WhatsApp em nova aba, link". O **Tab** só alterna entre "Abrir" e "Voltar". **Esc** fecha e volta a "Pedir orçamento, botão". |
-| 10 | Vá ao fim da página (**VO+End**) | Footer: endereço; "WhatsApp (47) 99722-4651 (abre em nova aba), link"; "Instagram @velocikart.racing (abre em nova aba), link"; "Como chegar (Google Maps, abre em nova aba), link"; "Aviso de privacidade, link"; "GitHub de Aline Volpatto (abre em nova aba), link"; "Portfólio de Aline Volpatto (abre em nova aba), link". |
+| 10 | Vá ao fim da página (**VO+End** ou **VO+Fn+→**) | Footer: endereço; "WhatsApp (47) 99722-4651 (abre em nova aba), link"; "Instagram @velocikart.racing (abre em nova aba), link"; "Como chegar (Google Maps, abre em nova aba), link"; "Aviso de privacidade, link"; "GitHub de Aline Volpatto (abre em nova aba), link"; "Portfólio de Aline Volpatto (abre em nova aba), link". |
 
 ### No iPhone (opcional)
 
@@ -203,10 +207,13 @@ Atalhos:
 
 Repita os passos 1, 3, 4, 5, 6 (o botão Menu já aparece no celular), 8, 9 e 10. No passo 8, confira que o teclado não cobre a mensagem de erro do campo focado.
 
+**No iPad (opcional):** com o VoiceOver ligado, foque um link do menu com o iPad deitado. Gire para em pé, quando o botão Menu aparece, e depois de volta. O foco deve ir para "Menu, botão" e, na volta, para "Início, link", sem o VoiceOver voltar ao topo. Anote na linha "iPad girado" da tabela abaixo.
+
 ### Onde anotar problemas
 
-Comente na issue **#36** ou preencha a tabela abaixo. Para cada problema: o passo, o aparelho (Mac ou iPhone), o que foi anunciado e o que você esperava.
+Comente na issue **#36** ou preencha a tabela abaixo. Para cada problema: o passo, o aparelho (Mac, iPhone ou iPad), o que foi anunciado e o que você esperava.
 
 | Passo | Aparelho | Anunciado | Esperado | Observação |
 |---|---|---|---|---|
+| iPad girado | iPad | | Em pé: "Menu, botão"; deitado: "Início, link" | |
 | | | | | |
