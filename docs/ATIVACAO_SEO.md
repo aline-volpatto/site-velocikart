@@ -13,13 +13,13 @@ O SEO do site está pronto, com a **indexação desligada**. Ela só é ligada n
 | `site.webmanifest` (ícones 192 e 512) | raiz | pronto |
 | `robots.txt` (`Allow: /`) | raiz | pronto, **sem** a linha `Sitemap:` |
 | JSON-LD `SportsActivityLocation` | `index.html` | pronto, só com dados de `assets/js/business.js` |
-| `canonical`, `og:url`, `og:image`, `twitter:card`, `sitemap.xml` | — | **pendentes: exigem o domínio** |
+| `canonical`, `og:url`, `og:image`, `twitter:card` e `twitter:image`, `sitemap.xml` | — | **pendentes: exigem o domínio** |
 
 ### Por que o `robots.txt` libera tudo
 O buscador só lê o `noindex` de uma página que ele pode rastrear. Se o `robots.txt` bloqueasse o site (`Disallow: /`), a URL ainda poderia aparecer no Google (sem descrição), porque o `noindex` nunca seria lido. Por isso, enquanto o interruptor estiver desligado, o rastreamento fica liberado e o `noindex` faz o bloqueio.
 
 ### Por que não há URL absoluta
-`canonical`, `og:url`, `og:image`, `twitter:image` e o `sitemap.xml` precisam de URL absoluta (`https://dominio/...`). O domínio ainda não foi definido, e nenhum domínio é inventado (o teste `tests/unit/seo.test.mjs` reprova qualquer URL absoluta fora de `schema.org` e do Instagram oficial).
+`canonical`, `og:url`, `og:image`, `twitter:image` e o `sitemap.xml` precisam de URL absoluta (`https://dominio/...`). O `twitter:card` (`summary_large_image`) não exige URL, mas depende da `twitter:image`, por isso entra junto. O domínio ainda não foi definido, e nenhum domínio é inventado (o teste `tests/unit/seo.test.mjs` reprova qualquer URL absoluta fora de `schema.org` e do Instagram oficial).
 
 ### Decisões
 - **JSON-LD e CSP:** o bloco `<script type="application/ld+json">` é dado, não script: o navegador não o executa, e a CSP planejada (`script-src 'self'`, sem `'unsafe-inline'` nem hash, TECHNICAL_SPEC §13.1) não o bloqueia. O teste `tests/e2e/seo.test.mjs` serve o `index.html` real com essa CSP em cabeçalho e confirma zero violações; um script inline de controle é bloqueado no mesmo teste. O bloco não tem `<` nem `>`, então não fecha o `<script>` antes da hora.
