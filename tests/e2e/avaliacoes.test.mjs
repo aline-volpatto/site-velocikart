@@ -95,11 +95,18 @@ test('#avaliacoes tem display: none e fica fora da ordem de Tab', async () => {
 
 test('a página não tem nota, contagem, estrelas, textos de avaliação nem aggregateRating', async () => {
   await page.goto(`${server.url}/`);
+  // Números e palavras só na região da VK-013 (outras seções podem ter números legítimos);
+  // estrelas e schema de avaliação, na página inteira.
+  const region = source.slice(source.indexOf('@region VK-013 reviews:start'), source.indexOf('@region VK-013 reviews:end'));
+  assert.ok(region.length > 0);
+  const renderedSection = await page.evaluate('document.getElementById("avaliacoes").outerHTML');
+  for (const html of [region, renderedSection]) {
+    assert.doesNotMatch(html, /\bnota\b/i);
+    assert.doesNotMatch(html, /\b4[,.]\d\b/);
+    assert.doesNotMatch(html, /\b384\b/);
+  }
   const rendered = await page.evaluate('document.documentElement.outerHTML');
   for (const html of [source, rendered]) {
-    assert.doesNotMatch(html, /\bnota\b/i);
-    assert.doesNotMatch(html, /4,4|4\.4/);
-    assert.doesNotMatch(html, /384/);
     assert.doesNotMatch(html, /[★☆]/);
     assert.doesNotMatch(html, /aggregateRating|ratingValue|reviewCount/i);
   }
@@ -139,7 +146,7 @@ test('ativada em 360px, a seção mostra o título sem estourar a largura e o bo
   assert.equal(layout.viewport, 360);
   assert.ok(layout.pageScroll <= layout.viewport, `página com ${layout.pageScroll}px`);
   assert.ok(layout.sectionScroll <= layout.sectionWidth, `seção com ${layout.sectionScroll}px`);
-  assert.equal(layout.title, 'O que dizem na pista');
+  assert.equal(layout.title, 'Avaliações');
   assert.ok(layout.titleVisible);
   assert.ok(layout.titleLeft >= 0 && layout.titleRight <= 360);
   assert.ok(layout.ctaLeft >= 0 && layout.ctaRight <= 360);
@@ -159,4 +166,15 @@ test('com itens, a lista tem 1 coluna em 360px, 2 em 768px e 3 em 1024px, sem es
     const scroll = await page.evaluate('document.documentElement.scrollWidth');
     assert.ok(scroll <= width, `${width}px: página com ${scroll}px`);
   }
+});
+
+test('a seção só pode ficar visível com o botão apontando para um link https', async () => {
+  await page.goto(`${server.url}/`);
+  const state = await json(`(() => {
+    const section = document.getElementById('avaliacoes');
+    const cta = section.querySelector('.reviews-cta');
+    return { hidden: section.hidden, href: cta.getAttribute('href') };
+  })()`);
+  if (!state.hidden) assert.match(state.href ?? '', /^https:\/\//, 'remover o hidden exige o link oficial no botão');
+  else assert.equal(state.href, null);
 });
