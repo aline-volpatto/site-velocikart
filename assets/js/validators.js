@@ -10,9 +10,9 @@ export const LIMITS = Object.freeze({
   nameMax: 80,
   companyMax: 80,
   phoneInputMax: 20,
-  // Provisório: a capacidade real da pista ainda não foi confirmada.
+  // Capacidade confirmada pela responsável (03/12/2026): até 8 pilotos por bateria.
   pilotsMin: 1,
-  pilotsMax: 100,
+  pilotsMax: 8,
   messageMax: 500,
 });
 
@@ -20,12 +20,20 @@ export const OCCASIONS = Object.freeze(['Confraternização', 'Aniversário', 'C
 
 export const TIME_ZONE = 'America/Sao_Paulo';
 
+// Caracteres que não aparecem mas mudam ou disfarçam o texto: controles C0/C1
+// (exceto \t e \n, tratados à parte), marcas e isolamentos bidi (U+061C,
+// U+200E/F, U+202A–202E, U+2066–2069), invisíveis de largura zero (U+200B,
+// U+2060–2064, U+FEFF) e caracteres de tag (U+E0000–E007F). O ZWJ (U+200D)
+// fica: ele monta emojis. Compartilhado com quote.js.
+export const INVISIBLE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u{061C}\u{200B}\u{200E}\u{200F}\u{202A}-\u{202E}\u{2060}-\u{2064}\u{2066}-\u{2069}\u{FEFF}\u{E0000}-\u{E007F}]/gu;
+
 const ok = (value) => ({ ok: true, value });
 const fail = (error) => ({ ok: false, error });
 const asText = (value) => (typeof value === 'string' ? value : value == null ? '' : String(value));
 
 export function validateName(value) {
-  const name = asText(value).trim();
+  // Valida o mesmo texto que vai para a mensagem: sem os caracteres invisíveis.
+  const name = asText(value).replace(INVISIBLE, '').trim();
   if (name === '') return fail('Informe seu nome.');
   if (name.length < LIMITS.nameMin || name.length > LIMITS.nameMax) {
     return fail(`O nome precisa ter de ${LIMITS.nameMin} a ${LIMITS.nameMax} caracteres.`);

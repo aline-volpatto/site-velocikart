@@ -18,7 +18,7 @@ const BASE = {
   nome: 'Ana Souza',
   empresa: 'ACME Ltda.',
   whatsapp: '47997224651',
-  pilotos: 12,
+  pilotos: 6,
   data: '2026-12-24',
   ocasiao: 'Corporativo',
   mensagem: 'Somos 12 pessoas.',
@@ -30,7 +30,7 @@ test('mensagem completa: uma linha por rótulo, data em DD/MM/AAAA e telefone fo
     'Nome: Ana Souza',
     'Empresa: ACME Ltda.',
     'WhatsApp: (47) 99722-4651',
-    'Pilotos: 12',
+    'Pilotos: 6',
     'Data desejada: 24/12/2026',
     'Ocasião: Corporativo',
     'Mensagem: Somos 12 pessoas.',
@@ -40,7 +40,7 @@ test('mensagem completa: uma linha por rótulo, data em DD/MM/AAAA e telefone fo
 test('campos opcionais vazios ficam fora da mensagem', () => {
   const message = buildQuoteMessage({ ...BASE, empresa: '', data: '', mensagem: '   ' });
   assert.doesNotMatch(message, /Empresa:|Data desejada:|Mensagem:/);
-  assert.match(message, /^Pilotos: 12$/m);
+  assert.match(message, /^Pilotos: 6$/m);
 });
 
 test('acentos, emoji, &, #, ?, % e + chegam intactos depois de decodificar o link', () => {
@@ -78,6 +78,7 @@ test('\\n nos campos de uma linha vira espaço; na mensagem, a quebra fica', () 
 test('caracteres de controle e de direção (bidi) saem; ZWJ dos emojis fica', () => {
   assert.equal(cleanLine('a\u0000b\u0007c\u001Bd\u007Fe\u0085f\u009Fg'), 'abcdefg');
   assert.equal(cleanLine('x\u{202E}y\u{2066}z\u{200F}w'), 'xyzw');
+  assert.equal(cleanLine('a\u{061C}b\u{200B}c\u{2060}d\u{FEFF}e\u{E0041}f'), 'abcdef');
   assert.equal(cleanLine('a\tb   c'), 'a b c');
   assert.equal(cleanText('a\u0000\nb\u000B\fc'), 'a\nbc');
   assert.equal(cleanLine('👩‍👩‍👧'), '👩‍👩‍👧');

@@ -77,7 +77,7 @@ const VALID = {
   nome: 'Ana Souza',
   empresa: 'P&G #1 ? 100%',
   whatsapp: '(47) 99722-4651',
-  pilotos: '12',
+  pilotos: '6',
   data: '',
   ocasiao: 'Corporativo',
   mensagem: 'Somos 12 🏁\nAté logo',
@@ -155,10 +155,12 @@ test('inválido: erros por campo, resumo role=alert, foco no 1º erro e dados pr
   await evaluate('document.querySelector(".quote-summary a[data-field=\'pilotos\']").click()');
   assert.equal(await activeId(), 'quote-pilotos');
 
-  // Corrigir um campo tira o erro dele na hora.
-  await fill({ pilotos: '12' });
+  // Corrigir um campo tira o erro dele na hora; o resumo (alerta) só muda no próximo envio.
+  await fill({ pilotos: '6' });
   assert.equal(await evaluate('document.getElementById("quote-pilotos").hasAttribute("aria-invalid")'), false);
-  assert.equal(await evaluate('document.querySelectorAll(".quote-summary li").length'), 2);
+  assert.equal(await evaluate('document.querySelectorAll(".quote-summary li").length'), 3);
+  // A região de status continua na árvore de acessibilidade mesmo vazia.
+  assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".quote-status")).display'), 'none');
 
   await fill({ whatsapp: VALID.whatsapp, data: '' });
   await evaluate('document.querySelector(".quote-submit").click()');

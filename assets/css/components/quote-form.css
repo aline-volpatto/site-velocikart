@@ -136,8 +136,10 @@
     font-weight: 500;
   }
 
-  /* Sucesso: borda sólida (amarela no Dark; preta com faixa amarela no Light). */
-  .quote-status {
+  /* A região role="status" fica sempre renderizada (sem display: none), para o
+     leitor de tela anunciar o texto quando ele entra; vazia, não ocupa espaço.
+     Sucesso: borda sólida (amarela no Dark; preta com faixa amarela no Light). */
+  .quote-status:not(:empty) {
     display: flex;
     gap: 10px;
     align-items: center;
@@ -151,8 +153,11 @@
     font-weight: 500;
   }
 
-  .quote-status:empty {
-    display: none;
+  /* Falha ao preparar a mensagem: mesmo padrão do erro (tracejado na cor do texto). */
+  .quote-form[data-state="error"] .quote-status:not(:empty) {
+    border-left-style: dashed;
+    border-left-color: var(--color-text-primary);
+    box-shadow: none;
   }
 
   .quote-form[data-state="success"] .quote-status::before {

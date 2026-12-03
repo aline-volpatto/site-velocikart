@@ -2,7 +2,7 @@
 // DOM. A codificação da URL fica com buildWhatsAppLink (whatsapp.js).
 
 import { buildWhatsAppLink } from './whatsapp.js';
-import { LIMITS, formatPhone, normalizePhone } from './validators.js';
+import { INVISIBLE, LIMITS, formatPhone, normalizePhone } from './validators.js';
 
 // Teto do link inteiro. Com os limites de LIMITS, o pior caso (todos os campos
 // no máximo, só com caracteres de 3 bytes em UTF-8) fica em torno de 6.500
@@ -11,9 +11,8 @@ export const MAX_URL_LENGTH = 8000;
 
 const QUOTE_INTRO = 'Olá! Quero um orçamento para empresas no Velocikart.';
 
-// Caracteres de controle C0/C1 (exceto \t e \n, tratados à parte) e controles
-// de direção bidi, que podem disfarçar o texto. O ZWJ (U+200D) fica: ele monta emojis.
-const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u{200E}\u{200F}\u{202A}-\u{202E}\u{2066}-\u{2069}]/gu;
+// Controles, bidi e invisíveis saem (lista em validators.js); o ZWJ fica.
+const CONTROL = INVISIBLE;
 const LINE_BREAKS = /\r\n|[\r\n\u{2028}\u{2029}]/gu;
 
 const asText = (value) => (typeof value === 'string' ? value : value == null ? '' : String(value));

@@ -5,6 +5,7 @@
 
 import { buildQuoteLink } from './quote.js';
 import {
+  LIMITS,
   QUOTE_FIELDS,
   todayInSaoPaulo,
   validateCompany,
@@ -116,11 +117,6 @@ function initQuoteForm(form) {
     summary.replaceChildren(title, list);
   }
 
-  function removeFromSummary(field) {
-    summary.querySelector(`[data-field="${field}"]`)?.closest('li')?.remove();
-    if (!summary.querySelector('li')) summary.replaceChildren();
-  }
-
   function readRaw() {
     return Object.fromEntries(QUOTE_FIELDS.map((field) => [field, input(field).value]));
   }
@@ -160,14 +156,13 @@ function initQuoteForm(form) {
     dialog.showModal();
   }
 
-  // Depois de um envio com erro, o aviso some assim que o campo fica válido.
+  // Depois de um envio com erro, o aviso do campo some assim que ele fica
+  // válido. O resumo (role="alert") só muda no próximo envio: alterá-lo a cada
+  // tecla faria o leitor de tela reanunciá-lo, com uma contagem desatualizada.
   function handleEdit(event) {
     const field = event.target.name;
     if (!(field in SINGLE_FIELD) || event.target.getAttribute('aria-invalid') !== 'true') return;
-    if (SINGLE_FIELD[field](event.target.value).ok) {
-      clearFieldError(field);
-      removeFromSummary(field);
-    }
+    if (SINGLE_FIELD[field](event.target.value).ok) clearFieldError(field);
   }
 
   form.addEventListener('submit', handleSubmit);
@@ -217,6 +212,8 @@ function initQuoteForm(form) {
   });
 
   input('data').min = todayInSaoPaulo(new Date());
+  // Uma fonte só para o limite (provisório) de pilotos: LIMITS.
+  input('pilotos').max = String(LIMITS.pilotsMax);
   fallback.hidden = true;
   form.hidden = false;
 }

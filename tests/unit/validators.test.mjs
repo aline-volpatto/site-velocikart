@@ -1,5 +1,6 @@
 // Validadores do orçamento (VK-012): limites válidos e inválidos de cada regra.
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   LIMITS,
@@ -28,12 +29,28 @@ const rejects = (result) => {
   assert.doesNotMatch(result.error, /^Erro:/, 'o prefixo "Erro:" é do form.js');
 };
 
-test('limites: 100 pilotos é provisório e os tamanhos batem com o HTML', () => {
+test('limites: até 8 pilotos (confirmado) e os tamanhos batem com o HTML', () => {
   assert.deepEqual({ ...LIMITS }, {
-    nameMin: 2, nameMax: 80, companyMax: 80, phoneInputMax: 20, pilotsMin: 1, pilotsMax: 100, messageMax: 500,
+    nameMin: 2, nameMax: 80, companyMax: 80, phoneInputMax: 20, pilotsMin: 1, pilotsMax: 8, messageMax: 500,
   });
   assert.ok(Object.isFrozen(LIMITS));
   assert.deepEqual([...OCCASIONS], ['Confraternização', 'Aniversário', 'Corporativo', 'Outro']);
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const attr = (id, name) => new RegExp(`id="quote-${id}"[^>]*\\s${name}="(\\d+)"`).exec(html)?.[1];
+  assert.equal(Number(attr('nome', 'minlength')), LIMITS.nameMin);
+  assert.equal(Number(attr('nome', 'maxlength')), LIMITS.nameMax);
+  assert.equal(Number(attr('empresa', 'maxlength')), LIMITS.companyMax);
+  assert.equal(Number(attr('whatsapp', 'maxlength')), LIMITS.phoneInputMax);
+  assert.equal(Number(attr('pilotos', 'min')), LIMITS.pilotsMin);
+  assert.equal(Number(attr('pilotos', 'max')), LIMITS.pilotsMax);
+  assert.equal(Number(attr('mensagem', 'maxlength')), LIMITS.messageMax);
+});
+
+test('nome feito só de caracteres invisíveis é rejeitado', () => {
+  rejects(validateName('\u{202E}\u{202E}'));
+  rejects(validateName('\u{200B}\u{FEFF}\u{2060}'));
+  rejects(validateName('A\u{200B}'));
+  assert.equal(validateName('A\u{200B}na').value, 'Ana');
 });
 
 test('nome: obrigatório, de 2 a 80 caracteres depois do trim', () => {
@@ -88,14 +105,15 @@ test('formatPhone: (DD) NNNNN-NNNN ou (DD) NNNN-NNNN', () => {
   assert.equal(formatPhone('123'), '123');
 });
 
-test('pilotos: inteiro de 1 a 100', () => {
+test('pilotos: inteiro de 1 a 8', () => {
   rejects(validatePilots(''));
   rejects(validatePilots('0'));
   accepts(validatePilots('1'), 1);
-  accepts(validatePilots(' 12 '), 12);
-  accepts(validatePilots('100'), 100);
-  accepts(validatePilots(100), 100);
-  rejects(validatePilots('101'));
+  accepts(validatePilots(' 6 '), 6);
+  accepts(validatePilots('8'), 8);
+  accepts(validatePilots(8), 8);
+  rejects(validatePilots('9'));
+  rejects(validatePilots('100'));
   rejects(validatePilots('1000'));
   rejects(validatePilots('-1'));
   rejects(validatePilots('2.5'));
@@ -142,13 +160,13 @@ test('mensagem: opcional, até 500 caracteres', () => {
 test('validateQuote: junta os resultados e preserva a ordem dos campos', () => {
   const today = '2026-12-03';
   const valid = validateQuote({
-    nome: ' Ana ', empresa: '', whatsapp: '(47) 99722-4651', pilotos: '12',
+    nome: ' Ana ', empresa: '', whatsapp: '(47) 99722-4651', pilotos: '6',
     data: '', ocasiao: 'Corporativo', mensagem: '',
   }, today);
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, {});
   assert.deepEqual(valid.values, {
-    nome: 'Ana', empresa: '', whatsapp: '47997224651', pilotos: 12, data: '', ocasiao: 'Corporativo', mensagem: '',
+    nome: 'Ana', empresa: '', whatsapp: '47997224651', pilotos: 6, data: '', ocasiao: 'Corporativo', mensagem: '',
   });
 
   const invalid = validateQuote({ nome: '', whatsapp: '9', pilotos: '0', data: '2020-01-01', ocasiao: 'Corporativo' }, today);
