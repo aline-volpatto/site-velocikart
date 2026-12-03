@@ -1,21 +1,19 @@
-// Seção Baterias (VK-010) no Chrome: CTA do WhatsApp, ausência de conteúdo
-// inventado, foco por teclado nos dois temas e largura em 360 px.
+// Seção Baterias (VK-010) no Chrome: bateria confirmada, "Agendar" pelo
+// WhatsApp, foco por teclado nos dois temas e larguras de 360 a 1440 px.
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './browser.mjs';
 import { startServer } from './static-server.mjs';
-import { HEATS_WHATSAPP_MESSAGE } from '../../assets/js/heats.js';
+import { DEFAULT_WHATSAPP_MESSAGE } from '../../assets/js/business.js';
 import { buildWhatsAppLink } from '../../assets/js/whatsapp.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const CTA = '#baterias .heats-cta';
 const FORBIDDEN = [
-  'Bateria individual', 'Entre amigos', 'Grand Prix', '15 MIN', 'R$',
+  'Bateria individual', 'Entre amigos', 'Grand Prix',
   'Para quem quer sentir a pista', 'Grupo fechado', 'Classificação e corrida',
 ];
-// Valores e durações em qualquer grafia ("R $", "60 reais", "15 minutos", "20 min").
-const MONEY_OR_TIME = /R\s*\$|\breais\b|\d+\s*(min|minutos)\b/i;
 const MAX_TABS = 60;
 let server;
 let browser;
@@ -79,36 +77,39 @@ test('CTA: href é a saída de buildWhatsAppLink, abre em nova aba com rel segur
     return a && { href: a.getAttribute('href'), target: a.target, rel: a.rel, text: a.textContent, classes: [...a.classList] };
   })())`));
   assert.ok(cta, 'CTA não encontrado');
-  assert.equal(cta.href, buildWhatsAppLink(HEATS_WHATSAPP_MESSAGE));
-  assert.equal(new URL(cta.href).searchParams.get('text'), HEATS_WHATSAPP_MESSAGE);
+  assert.equal(cta.href, buildWhatsAppLink(DEFAULT_WHATSAPP_MESSAGE));
+  assert.equal(new URL(cta.href).searchParams.get('text'), DEFAULT_WHATSAPP_MESSAGE);
   assert.equal(cta.target, '_blank');
   assert.deepEqual(cta.rel.split(/\s+/).sort(), ['noopener', 'noreferrer']);
-  assert.equal(cta.text.replace(/\s+/g, ' ').trim(), 'Consulte pelo WhatsApp (abre em nova aba)');
-  assert.ok(cta.classes.includes('btn') && cta.classes.includes('btn--primary'));
+  assert.equal(cta.text.replace(/\s+/g, ' ').trim(), 'Agendar → pelo WhatsApp (abre em nova aba)');
+  assert.ok(cta.classes.includes('action-link'));
 });
 
-test('seção: eyebrow, h2 rotulando a seção e lead; sem tipos, durações nem valores', async () => {
+test('seção: eyebrow, h2 e a bateria confirmada (15 min, R$ 85,00 por piloto, até 8 pilotos)', async () => {
   await page.goto(`${server.url}/`);
   const section = JSON.parse(await page.evaluate(`JSON.stringify((() => {
     const s = document.getElementById('baterias');
     const label = document.getElementById(s.getAttribute('aria-labelledby'));
+    const items = [...s.querySelectorAll('.heats-item')];
     return {
       label: label?.tagName + ' ' + label?.textContent,
       eyebrow: s.querySelector('.eyebrow')?.textContent,
-      lead: s.querySelector('.lead')?.textContent,
+      items: items.map((li) => li.textContent.replace(/\\s+/g, ' ').trim()),
+      minutesBox: items[0] && getComputedStyle(items[0].querySelector('.heats-minutes')).fontFamily,
       text: s.textContent,
       html: s.outerHTML,
     };
   })())`));
   assert.equal(section.label, 'H2 Escolha a sua bateria');
   assert.equal(section.eyebrow, 'Baterias');
-  assert.equal(section.lead, 'Tipos, durações e valores: consulte direto pelo WhatsApp.');
+  assert.deepEqual(section.items, [
+    '15MIN minutos R$ 85,00 por piloto Até 8 pilotos por bateria. Agendar → pelo WhatsApp (abre em nova aba)',
+  ]);
+  assert.match(section.minutesBox, /Goldman/);
   for (const term of FORBIDDEN) {
     assert.ok(!section.text.includes(term), `termo proibido no texto: ${term}`);
     assert.ok(!section.html.includes(term), `termo proibido no HTML: ${term}`);
   }
-  assert.doesNotMatch(section.text, /\bmin\b/i);
-  assert.doesNotMatch(section.text, MONEY_OR_TIME);
 });
 
 for (const theme of ['dark', 'light']) {

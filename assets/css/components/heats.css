@@ -4,31 +4,59 @@
  * Regras: seletores só com prefixo de classe do componente, só tokens (nenhum HEX)
  * e tudo dentro de @layer components.
  *
- * Hoje a seção só tem eyebrow, título, lead e o CTA "Consulte pelo WhatsApp":
- * tipos, durações e valores ainda não foram fornecidos (docs/PLANEJAMENTO.md).
- *
- * Padrão de lista da v3, para ativar quando houver dados confirmados
- * (documentado aqui, sem regra ativa):
- *
- *   .heats-list    { border-top: 1px solid var(--color-border); list-style: none; margin: 0; padding: 0; }
- *   .heats-item    { display: grid; grid-template-columns: 72px 1fr auto; gap: 16px;
- *                    align-items: center; padding: 16px 0;
- *                    border-bottom: 1px solid var(--color-border); }
- *   .heats-minutes { font: 700 30px/1 var(--font-display); }
- *   .heats-minutes small { margin-left: 3px; font: 600 12px var(--font-sub);
- *                    letter-spacing: .12em; color: var(--color-text-secondary); }
- *   .heats-name    { display: block; font: 700 15px var(--font-display);
- *                    text-transform: uppercase; letter-spacing: .02em; }
- *   .heats-desc    { margin: 2px 0 0; font: 500 15px var(--font-sub);
- *                    color: var(--color-text-secondary); }
- *   Ação de cada item: .action-link ("Agendar →", primitives.css), com mensagem
- *   específica por bateria montada por buildWhatsAppLink().
+ * Lista no padrão da v3 (proposta-temas.html, .heats/.heat): minutos em
+ * destaque, valor e capacidade, e a ação "Agendar →" (.action-link).
+ * Dados confirmados: 15 min, R$ 85,00 por piloto, até 8 pilotos (heats.js).
  */
 
 @layer components {
-  /* Em 360px o rótulo do botão pode quebrar linha sem estourar a largura. */
-  .heats-cta {
-    max-inline-size: 100%;
-    text-align: center;
+  .heats-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  .heats-item {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .heats-minutes {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.875rem; /* 30px, como na v3 */
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .heats-minutes small {
+    margin-left: 3px;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .heats-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-body);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .heats-desc {
+    margin: 2px 0 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-sub);
+    font-size: var(--font-size-body);
+    font-weight: 500;
   }
 }

@@ -1,6 +1,9 @@
-// Seção Baterias (VK-010): mensagem do CTA "Consulte pelo WhatsApp".
-// Só constante, sem efeito colateral. O href do botão em index.html é estático
-// e precisa ser igual a buildWhatsAppLink(HEATS_WHATSAPP_MESSAGE)
-// (conferido em tests/unit/heats.test.mjs).
+// Seção Baterias (VK-010): dados confirmados pela responsável em 03/12/2026.
+// Só constantes, sem efeito colateral. O HTML da seção é estático e precisa
+// bater com estes valores (conferido em tests/unit/heats.test.mjs).
 
-export const HEATS_WHATSAPP_MESSAGE = 'Olá! Quero saber os tipos, durações e valores das baterias do Velocikart.';
+export const HEATS = Object.freeze([
+  Object.freeze({ minutes: 15, pricePerPilot: 'R$ 85,00' }),
+]);
+
+export const MAX_PILOTS_PER_HEAT = 8;
