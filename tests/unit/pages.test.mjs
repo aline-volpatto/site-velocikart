@@ -54,37 +54,44 @@ for (const page of SECONDARY) {
 // ---------- Aviso de privacidade: texto aprovado em 03/12/2026 ----------
 const privacy = region(read('privacidade.html'), 'VK-014 body');
 
+// O texto aprovado, na ordem da página: [tag, texto].
+const APPROVED = [
+  ['h1', 'Aviso de privacidade'],
+  ['p', 'Este aviso explica quais dados o site da Velocikart usa e como.'],
+  ['h2', 'O que o site guarda'],
+  ['p', 'O site não usa cookies, não tem ferramentas de estatística ou de anúncios e não guarda nenhum dado pessoal. A única informação guardada é a sua escolha entre tema claro e escuro, que fica no seu próprio navegador e não é enviada para ninguém.'],
+  ['h2', 'Pedido de orçamento'],
+  ['p', 'Os dados que você digita no formulário de orçamento (nome, empresa, WhatsApp, número de pilotos, data, ocasião e mensagem) não ficam guardados no site e não são enviados para nenhum servidor. Eles só saem do seu aparelho quando você escolhe "Abrir": o WhatsApp abre com a mensagem pronta, e você decide se envia.'],
+  ['p', 'Quando você envia, a conversa passa a seguir as regras do WhatsApp. A Velocikart usa esses dados só para responder ao seu orçamento.'],
+  ['h2', 'Links para outros serviços'],
+  ['p', 'O site tem links para o WhatsApp, o Instagram e o Google Maps ("Como chegar"), e para o GitHub e o portfólio de quem desenvolveu o site. Ao abrir um desses links, você sai do site, e passam a valer as regras daquele serviço.'],
+  ['h2', 'Hospedagem'],
+  ['p', 'O site é hospedado na Netlify. Como em qualquer hospedagem, a Netlify pode registrar dados técnicos de acesso, como o endereço IP e o horário, para manter o site funcionando com segurança.'],
+  ['h2', 'Seus direitos'],
+  ['p', 'Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para saber quais dados seus a Velocikart tem, corrigi-los ou excluí-los. Para isso, fale com a Velocikart pelo WhatsApp (47) 99722-4651.'],
+  ['h2', 'Quem é responsável'],
+  ['p', 'Velocikart, Av. Gov. Celso Ramos, 345, Perequê, Porto Belo/SC.'],
+];
+
 test('privacidade.html: um h1 e os seis h2 do texto aprovado, na ordem', () => {
   const headings = [...privacy.matchAll(/<(h[1-6])[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => `${m[1]}: ${textOf(m[2])}`);
-  assert.deepEqual(headings, [
-    'h1: Aviso de privacidade',
-    'h2: O que o site guarda',
-    'h2: Pedido de orçamento',
-    'h2: Links para outros serviços',
-    'h2: Hospedagem',
-    'h2: Seus direitos',
-    'h2: Quem é responsável',
-  ]);
+  assert.deepEqual(headings, APPROVED.filter(([tag]) => tag !== 'p').map(([tag, text]) => `${tag}: ${text}`));
+  assert.equal(headings.length, 7);
 });
 
 test('privacidade.html: parágrafos idênticos ao texto aprovado, sem nada a mais', () => {
   const paragraphs = [...privacy.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => textOf(m[1]));
-  assert.deepEqual(paragraphs, [
-    'Este aviso explica quais dados o site da Velocikart usa e como.',
-    'O site não usa cookies, não tem ferramentas de estatística ou de anúncios e não guarda nenhum dado pessoal. A única informação guardada é a sua escolha entre tema claro e escuro, que fica no seu próprio navegador e não é enviada para ninguém.',
-    'Os dados que você digita no formulário de orçamento (nome, empresa, WhatsApp, número de pilotos, data, ocasião e mensagem) não ficam guardados no site e não são enviados para nenhum servidor. Eles só saem do seu aparelho quando você escolhe "Abrir": o WhatsApp abre com a mensagem pronta, e você decide se envia.',
-    'Quando você envia, a conversa passa a seguir as regras do WhatsApp. A Velocikart usa esses dados só para responder ao seu orçamento.',
-    'O site tem links para o WhatsApp, o Instagram e o Google Maps ("Como chegar"), e para o GitHub e o portfólio de quem desenvolveu o site. Ao abrir um desses links, você sai do site, e passam a valer as regras daquele serviço.',
-    'O site é hospedado na Netlify. Como em qualquer hospedagem, a Netlify pode registrar dados técnicos de acesso, como o endereço IP e o horário, para manter o site funcionando com segurança.',
-    'Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para saber quais dados seus a Velocikart tem, corrigi-los ou excluí-los. Para isso, fale com a Velocikart pelo WhatsApp (47) 99722-4651.',
-    'Velocikart, Av. Gov. Celso Ramos, 345, Perequê, Porto Belo/SC.',
-  ]);
+  assert.deepEqual(paragraphs, APPROVED.filter(([tag]) => tag === 'p').map(([, text]) => text));
 });
 
-test('privacidade.html: sem data, sem link e sem outro conteúdo no <main>', () => {
+test('privacidade.html: o texto inteiro do <main> é exatamente o aprovado, na ordem (nenhum texto solto)', () => {
+  assert.equal(textOf(privacy), APPROVED.map(([, text]) => text).join(' '));
+});
+
+test('privacidade.html: sem data, sem <time>, sem link e sem outro conteúdo no <main>', () => {
   const visible = textOf(privacy);
-  assert.doesNotMatch(visible, /\d{1,2}\/\d{1,2}\/\d{2,4}|atualizad|vigência/i);
-  assert.doesNotMatch(privacy, /<a\b|<img\b|<form\b|<script\b/);
+  assert.doesNotMatch(visible, /\d{1,2}\/\d{1,2}\/\d{2,4}|\b20\d{2}\b|atualizad|vigência/i);
+  assert.doesNotMatch(privacy, /<time\b|<a\b|<img\b|<form\b|<script\b/);
 });
 
 // ---------- 404 ----------

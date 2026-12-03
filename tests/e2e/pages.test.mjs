@@ -212,10 +212,14 @@ test('/: o aviso do formulário tem link para privacidade.html, na mesma aba', a
 });
 
 // ---------- Ordem de Tab = ordem visual do header ----------
-for (const path of ALL) {
-  test(`${path}: no celular (360px), Tab segue a ordem visual: skip → marca → lua → sol → Menu → painel`, async () => {
-    await open(path, 360, 740);
-    const brand = path === '/' ? 'site-header__brand|#inicio' : 'site-header__brand|index.html';
+const brandOf = (path) => (path === '/' ? 'site-header__brand|#inicio' : 'site-header__brand|index.html');
+const prefixOf = (path) => (path === '/' ? '' : 'index.html');
+const cases = (widths) => ALL.flatMap((path) => widths.map((width) => [path, width]));
+
+for (const [path, width] of cases([360, 768, 1023])) {
+  test(`${path}: abaixo de 1024px (${width}px), Tab segue a ordem visual: skip → marca → lua → sol → Menu → painel`, async () => {
+    await open(path, width, 740);
+    const brand = brandOf(path);
     assert.deepEqual(await headerTabOrder(5), [
       'site-header__skip|#conteudo',
       brand,
@@ -229,40 +233,49 @@ for (const path of ALL) {
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
     await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     assert.equal(await page.evaluate(`document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded')`), 'true');
-    const prefix = path === '/' ? '' : 'index.html';
-    assert.equal((await headerTabOrder(1))[0], `site-header__link|${prefix}#inicio`);
+    assert.equal((await headerTabOrder(1))[0], `site-header__link|${prefixOf(path)}#inicio`);
   });
+}
 
-  test(`${path}: no desktop (1440px), Tab segue a ordem visual: skip → marca → links → lua → sol`, async () => {
-    await open(path, 1440);
-    const prefix = path === '/' ? '' : 'index.html';
-    const brand = path === '/' ? 'site-header__brand|#inicio' : 'site-header__brand|index.html';
-    const links = ['inicio', 'pista', 'baterias', 'lanchonete', 'empresas'].map((id) => `site-header__link|${prefix}#${id}`);
-    const expected = [brand, ...links, 'tema:dark', 'tema:light'];
+for (const [path, width] of cases([1024, 1440])) {
+  test(`${path}: no desktop (${width}px), Tab segue a ordem visual: skip → marca → links → lua → sol`, async () => {
+    await open(path, width);
+    const links = ['inicio', 'pista', 'baterias', 'lanchonete', 'empresas'].map((id) => `site-header__link|${prefixOf(path)}#${id}`);
+    const expected = [brandOf(path), ...links, 'tema:dark', 'tema:light'];
     assert.deepEqual(await headerTabOrder(expected.length + 1), ['site-header__skip|#conteudo', ...expected]);
     assert.deepEqual(await visualOrder(), expected);
   });
 }
 
 test('ao cruzar 1024px, a ordem do DOM acompanha a grade sem mudar a posição na tela e sem perder o foco', async () => {
-  const order = () => page.evaluate(`[...document.querySelector('.site-header').children]
-    .filter((el) => el.matches('.site-header__nav, .site-header__theme')).map((el) => el.matches('nav') ? 'nav' : 'tema').join(',')`);
+  const ORDER = `[...document.querySelector('.site-header').children]
+    .filter((el) => el.matches('.site-header__nav, .site-header__theme')).map((el) => el.matches('nav') ? 'nav' : 'tema').join(',')`;
+  const order = () => page.evaluate(ORDER);
+  const waitOrder = (expected) => waitUntil(`${ORDER} === ${JSON.stringify(expected)}`, `ordem ${expected}`);
   const themeBox = () => json(`(() => { const r = document.querySelector('.site-header__theme').getBoundingClientRect(); return [r.left, r.top]; })()`);
+  const expanded = () => page.evaluate(`document.querySelector('.site-header__menu-toggle').getAttribute('aria-expanded')`);
 
-  await open('/', 1440);
-  assert.equal(await order(), 'nav,tema');
-  const desktopBox = await themeBox();
-
-  await page.evaluate(`document.querySelector('[data-theme-value="light"]').focus()`);
-  await page.setViewport(360, 740);
-  await waitUntil(`[...document.querySelector('.site-header').children].findIndex((el) => el.matches('.site-header__theme'))
-    < [...document.querySelector('.site-header').children].findIndex((el) => el.matches('nav'))`, 'tema antes do nav');
+  // Celular, com o menu aberto no momento de ir para o desktop.
+  await open('/', 360, 740);
   assert.equal(await order(), 'tema,nav');
-  assert.equal(await focused(), 'tema:light', 'o foco continua no botão');
+  const mobileBox = await themeBox();
+  await page.evaluate(`document.querySelector('.site-header__menu-toggle').click()`);
+  assert.equal(await expanded(), 'true');
 
   await page.setViewport(1440, 900);
-  await waitUntil(`[...document.querySelector('.site-header').children].findIndex((el) => el.matches('.site-header__theme'))
-    > [...document.querySelector('.site-header').children].findIndex((el) => el.matches('nav'))`, 'tema depois do nav');
+  await waitOrder('nav,tema');
+  assert.equal(await expanded(), 'false', 'o menu fecha ao cruzar para o desktop');
+  const desktopBox = await themeBox();
+
+  // Ida e volta com o foco no seletor.
+  await page.evaluate(`document.querySelector('[data-theme-value="light"]').focus()`);
+  await page.setViewport(360, 740);
+  await waitOrder('tema,nav');
+  assert.equal(await focused(), 'tema:light', 'o foco continua no botão');
+  assert.deepEqual(await themeBox(), mobileBox, 'posição do seletor no celular');
+
+  await page.setViewport(1440, 900);
+  await waitOrder('nav,tema');
   assert.deepEqual(await themeBox(), desktopBox, 'posição do seletor no desktop');
   assert.equal(await focused(), 'tema:light');
 });
